@@ -1,0 +1,225 @@
+(() => {
+  'use strict';
+
+  const { api, utils } = globalThis.HextechCanvas;
+
+  const elEnabled = document.getElementById('toggle-enabled');
+  const elStatusDesc = document.getElementById('status-desc');
+  const elSubpages = document.getElementById('toggle-subpages');
+  const elMastery = document.getElementById('toggle-mastery');
+  const elFilterbar = document.getElementById('toggle-filterbar');
+  const elPatchBadge = document.getElementById('patch-badge');
+  const elEnableCurrent = document.getElementById('btn-enable-current');
+  const elCurrentHostLabel = document.getElementById('current-host-label');
+  const elDomainForm = document.getElementById('custom-domain-form');
+  const elDomainInput = document.getElementById('domain-input');
+  const elDomainList = document.getElementById('domain-list');
+  const elToast = document.getElementById('toast');
+  const elRefreshRoster = document.getElementById('btn-refresh-roster');
+  const elResetMappings = document.getElementById('btn-reset-mappings');
+
+  let settings = { ...utils.DEFAULT_SETTINGS };
+  let customOrigins = [];
+  let activeTab = null;
+  let toastTimer = null;
+
+  function showToast(msg, isError = false) {
+    elToast.textContent = msg;
+    elToast.classList.toggle('error', isError);
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      elToast.textContent = '';
+      elToast.classList.remove('error');
+    }, 3200);
+  }
+
+  function renderSettingsUI() {
+    elEnabled.checked = Boolean(settings.enabled);
+    elStatusDesc.textContent = settings.enabled
+      ? 'Active on Canvas tabs'
+      : 'Paused — showing vanilla Canvas';
+    elSubpages.checked = Boolean(settings.themeSubpages);
+    elMastery.checked = Boolean(settings.showMasteryBadges);
+    elFilterbar.checked = Boolean(settings.showFilterBar);
+
+    const disableSub = !settings.enabled;
+    elSubpages.disabled = disableSub;
+    elMastery.disabled = disableSub;
+    elFilterbar.disabled = disableSub;
+  }
+
+  function renderCustomDomains() {
+    elDomainList.textContent = '';
+
+    for (const origin of customOrigins) {
+      const host = origin.replace(/^https:\/\//, '').replace(/\/\*$/, '');
+      const li = document.createElement('li');
+      li.className = 'domain-item';
+
+      const span = document.createElement('span');
+      span.textContent = host;
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'domain-remove';
+      removeBtn.setAttribute('aria-label', `Remove ${host}`);
+      removeBtn.title = `Remove ${host}`;
+      removeBtn.textContent = '×';
+      removeBtn.addEventListener('click', () => removeCustomDomain(origin));
+
+      li.append(span, removeBtn);
+      elDomainList.appendChild(li);
+    }
+
+    updateCurrentSiteButton();
+  }
+
+  function updateCurrentSiteButton() {
+    if (!activeTab?.url) {
+      elEnableCurrent.classList.add('hidden');
+      return;
+    }
+
+    const origin = utils.normalizeCustomOrigin(activeTab.url);
+    if (!origin) {
+      elEnableCurrent.classList.add('hidden');
+      return;
+    }
+
+    const host = origin.replace(/^https:\/\//, '').replace(/\/\*$/, '');
+    const isDefaultInstructure = host === 'instructure.com' || host.endsWith('.instructure.com');
+    const alreadyAdded = customOrigins.includes(origin);
+
+    if (isDefaultInstructure || alreadyAdded) {
+      elEnableCurrent.classList.add('hidden');
+    } else {
+      elCurrentHostLabel.textContent = host;
+      elEnableCurrent.dataset.origin = origin;
+      elEnableCurrent.classList.remove('hidden');
+    }
+  }
+
+  async function saveSettings(partial) {
+    settings = { ...settings, ...partial };
+    renderSettingsUI();
+    await api.storage.set({ settings });
+  }
+
+  async function addCustomDomain(rawInput, injectActiveTab = false) {
+    const origin = utils.normalizeCustomOrigin(rawInput);
+    if (!origin) {
+      showToast('Enter a valid HTTPS domain (e.g. canvas.school.edu)', true);
+      return;
+    }
+
+    const host = origin.replace(/^https:\/\//, '').replace(/\/\*$/, '');
+    if (host === 'instructure.com' || host.endsWith('.instructure.com')) {
+      showToast('*.instructure.com is already enabled by default.');
+      return;
+    }
+
+    if (customOrigins.includes(origin)) {
+      showToast(`${host} is already enabled.`);
+      return;
+    }
+
+    try {
+      const granted = await api.permissions.request({ origins: [origin] });
+      if (!granted) {
+        showToast('Permission denied — domain was not added.', true);
+        return;
+      }
+
+      customOrigins = [...customOrigins, origin];
+      await api.storage.set({ customOrigins });
+      await api.runtime.sendMessage({ type: 'SYNC_CUSTOM_ORIGINS' });
+
+      if (injectActiveTab && activeTab?.id) {
+        await api.runtime.sendMessage({ type: 'INJECT_CURRENT_TAB', tabId: activeTab.id });
+      }
+
+      elDomainInput.value = '';
+      renderCustomDomains();
+      showToast(`Enabled Hextech Canvas on ${host}`);
+    } catch (err) {
+      showToast(err?.message || 'Could not add domain', true);
+    }
+  }
+
+  async function removeCustomDomain(origin) {
+    customOrigins = customOrigins.filter((o) => o !== origin);
+    await api.storage.set({ customOrigins });
+    try {
+      await api.permissions.remove({ origins: [origin] });
+    } catch {
+      // Ignore if permission was already removed
+    }
+    await api.runtime.sendMessage({ type: 'SYNC_CUSTOM_ORIGINS' });
+    renderCustomDomains();
+    showToast('Removed custom domain.');
+  }
+
+  async function refreshPatchInfo(forceRefresh = false) {
+    try {
+      const res = await api.runtime.sendMessage({ type: 'GET_CHAMPIONS', forceRefresh });
+      if (res?.ok && res.version) {
+        elPatchBadge.textContent = `Patch ${res.version}`;
+        if (forceRefresh) {
+          showToast(`Updated ${res.champions?.length || 0} champions (Patch ${res.version})`);
+        }
+      }
+    } catch {
+      elPatchBadge.textContent = 'Offline';
+    }
+  }
+
+  // Event bindings
+  elEnabled.addEventListener('change', () => saveSettings({ enabled: elEnabled.checked }));
+  elSubpages.addEventListener('change', () => saveSettings({ themeSubpages: elSubpages.checked }));
+  elMastery.addEventListener('change', () => saveSettings({ showMasteryBadges: elMastery.checked }));
+  elFilterbar.addEventListener('change', () => saveSettings({ showFilterBar: elFilterbar.checked }));
+
+  elEnableCurrent.addEventListener('click', () => {
+    const origin = elEnableCurrent.dataset.origin;
+    if (origin) addCustomDomain(origin, true);
+  });
+
+  elDomainForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = elDomainInput.value.trim();
+    if (!val) return;
+    const normalized = utils.normalizeCustomOrigin(val);
+    const activeOrigin = activeTab?.url ? utils.normalizeCustomOrigin(activeTab.url) : null;
+    addCustomDomain(val, Boolean(normalized && normalized === activeOrigin));
+  });
+
+  elRefreshRoster.addEventListener('click', () => {
+    elPatchBadge.textContent = 'Updating...';
+    refreshPatchInfo(true);
+  });
+
+  elResetMappings.addEventListener('click', async () => {
+    await api.storage.set({ courseMappings: {} });
+    showToast('Reset all courses to auto-assigned champions.');
+  });
+
+  // Init
+  async function init() {
+    const stored = await api.storage.get(['settings', 'customOrigins']);
+    settings = { ...utils.DEFAULT_SETTINGS, ...(stored?.settings || {}) };
+    customOrigins = Array.isArray(stored?.customOrigins) ? stored.customOrigins : [];
+
+    try {
+      const tabs = await api.tabs.query({ active: true, currentWindow: true });
+      activeTab = tabs?.[0] || null;
+    } catch {
+      activeTab = null;
+    }
+
+    renderSettingsUI();
+    renderCustomDomains();
+    refreshPatchInfo(false);
+  }
+
+  init();
+})();

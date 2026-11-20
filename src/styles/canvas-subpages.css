@@ -1,0 +1,238 @@
+/* Hextech Canvas — Scoped Full-Canvas Subpage Theme
+ * Active ONLY when both master theme and subpage theming are enabled.
+ * Preserves Rich Content Editors (TinyMCE), iframes, SpeedGrader, and native UI legibility.
+ */
+
+/* ==========================================================================
+   1. App Shell & Global Backgrounds
+   ========================================================================== */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"],
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] body,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #application,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #wrapper,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #main,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #content-wrapper,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #content {
+  background-color: var(--lol-bg-void) !important;
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #application {
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(10, 200, 185, 0.06) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 15%, rgba(200, 155, 60, 0.07) 0%, transparent 50%) !important;
+}
+
+/* Links & Typography */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] a:not(.Button):not(.btn):not(.ic-DashboardCard__link) {
+  color: #63dcd2;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] a:not(.Button):not(.btn):not(.ic-DashboardCard__link):hover {
+  color: var(--lol-gold-bright);
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] h1,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] h2,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] h3,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] h4 {
+  color: var(--lol-gold-bright);
+}
+
+/* ==========================================================================
+   2. Global Left Navigation Bar (#header / .ic-app-header)
+   ========================================================================== */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #header,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header {
+  background: linear-gradient(180deg, #071220 0%, #010a13 100%) !important;
+  border-right: 1px solid var(--lol-gold-border) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__logomark-container {
+  background: rgba(200, 155, 60, 0.08) !important;
+  border-bottom: 1px solid var(--lol-gold-border) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link {
+  color: var(--lol-text-secondary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link:hover {
+  background: rgba(200, 155, 60, 0.14) !important;
+  color: var(--lol-gold-bright) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-item--active .ic-app-header__menu-list-link {
+  background: linear-gradient(90deg, rgba(200, 155, 60, 0.25), rgba(10, 22, 38, 0.95)) !important;
+  color: var(--lol-gold-bright) !important;
+  box-shadow: inset 3px 0 0 var(--lol-gold-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-item--active .menu-item-icon-container svg,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-item--active .menu-item__text {
+  color: var(--lol-gold-bright) !important;
+  fill: var(--lol-gold-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .navigation-tray-container {
+  background: var(--lol-bg-surface) !important;
+  border-right: 1px solid var(--lol-gold-border) !important;
+  color: var(--lol-text-primary) !important;
+}
+
+/* ==========================================================================
+   3. Dashboard Right Sidebar (To Do, Coming Up, Recent Feedback)
+   ========================================================================== */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side-wrapper,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side {
+  background: rgba(6, 16, 28, 0.85) !important;
+  border-left: 1px solid var(--lol-gold-border) !important;
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side h2,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .h2 {
+  font-family: var(--lol-font-display) !important;
+  font-size: 14px !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--lol-gold-primary) !important;
+  border-bottom: 1px solid var(--lol-gold-border) !important;
+  padding-bottom: 6px !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .events_list .todo-list-item,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .ToDoSidebarItem,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .coming_up li,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .recent_feedback li {
+  background: rgba(10, 22, 38, 0.72) !important;
+  border: 1px solid rgba(120, 90, 40, 0.35) !important;
+  border-radius: 3px !important;
+  padding: 8px 10px !important;
+  margin-bottom: 8px !important;
+}
+
+/* ==========================================================================
+   4. Course Interior: Breadcrumbs, Course Nav, Modules, Assignments, Grades
+   ========================================================================== */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-nav-toggle-and-crumbs {
+  background: rgba(6, 16, 28, 0.92) !important;
+  border-bottom: 1px solid var(--lol-gold-border) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #breadcrumbs {
+  background: transparent !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #breadcrumbs li + li::before {
+  color: var(--lol-gold-dark) !important;
+}
+
+/* Course Left Navigation */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #left-side {
+  background: rgba(6, 16, 28, 0.75) !important;
+  border-right: 1px solid rgba(200, 155, 60, 0.22) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #section-tabs a {
+  color: var(--lol-text-secondary) !important;
+  border-radius: 2px !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #section-tabs a:hover {
+  background: rgba(200, 155, 60, 0.12) !important;
+  color: var(--lol-gold-bright) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #section-tabs a.active {
+  background: rgba(200, 155, 60, 0.18) !important;
+  color: var(--lol-gold-bright) !important;
+  border-left: 3px solid var(--lol-gold-primary) !important;
+  font-weight: 700 !important;
+}
+
+/* Modules, Assignments, Discussions, Quizzes */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .context_module,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .item-group-container,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .discussion-section,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-Table,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .course-details,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .header-bar {
+  background: var(--lol-bg-surface) !important;
+  border-color: var(--lol-gold-border) !important;
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-header,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .context_module .header {
+  background: linear-gradient(90deg, rgba(15, 33, 54, 0.96), rgba(10, 22, 38, 0.96)) !important;
+  border-bottom: 1px solid var(--lol-gold-border) !important;
+  color: var(--lol-gold-bright) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-row,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-list .ig-row {
+  background: rgba(6, 16, 28, 0.9) !important;
+  border-color: rgba(200, 155, 60, 0.2) !important;
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-row:hover {
+  background: var(--lol-bg-hover) !important;
+}
+
+/* Grades Table */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #grades_summary th,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] table.ic-Table thead th {
+  background: var(--lol-bg-elevated) !important;
+  color: var(--lol-gold-primary) !important;
+  border-color: var(--lol-gold-border) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #grades_summary tr,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #grades_summary td,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] table.ic-Table tbody td {
+  background: var(--lol-bg-surface) !important;
+  color: var(--lol-text-primary) !important;
+  border-color: rgba(200, 155, 60, 0.18) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #grades_summary tr:hover td {
+  background: var(--lol-bg-hover) !important;
+}
+
+/* Native Canvas Buttons */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .Button:not(.Button--icon-action),
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .btn {
+  background: linear-gradient(180deg, #19293b, #0e1a28) !important;
+  border: 1px solid var(--lol-gold-dark) !important;
+  color: var(--lol-gold-bright) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .Button:not(.Button--icon-action):hover,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .btn:hover {
+  border-color: var(--lol-gold-primary) !important;
+  background: linear-gradient(180deg, #22384f, #132336) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .Button--primary,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .btn-primary {
+  background: linear-gradient(180deg, #163b47, #0b2430) !important;
+  border: 1px solid var(--lol-cyan) !important;
+  color: #e6fffe !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .Button--primary:hover,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .btn-primary:hover {
+  box-shadow: 0 0 14px rgba(10, 200, 185, 0.45) !important;
+}
+
+/* ==========================================================================
+   5. Safe-Zone Protections (Editors, Embedded Docs, Native Color Swatches)
+   ========================================================================== */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .tox-tinymce,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .mce-content-body,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #speedgrader_iframe {
+  background-color: #ffffff !important;
+  color: #222222 !important;
+}

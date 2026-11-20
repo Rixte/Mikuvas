@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "Hextech Canvas — LoL Champion Gallery",
+  "short_name": "Hextech Canvas",
+  "version": "1.0.0",
+  "description": "Transforms your Canvas LMS dashboard into a League of Legends champion gallery with a full Hextech theme while preserving every native Canvas feature.",
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Hextech Canvas",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    }
+  },
+  "permissions": [
+    "storage",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://*.instructure.com/*",
+    "https://ddragon.leagueoflegends.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.instructure.com/*"
+      ],
+      "css": [
+        "styles/hextech-tokens.css",
+        "styles/gallery.css",
+        "styles/canvas-subpages.css"
+      ],
+      "js": [
+        "shared/browser-api.js",
+        "shared/fallback-champions.js",
+        "shared/utils.js",
+        "content/canvas-api.js",
+        "content/picker.js",
+        "content/gallery.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background/background.js"
+  }
+}

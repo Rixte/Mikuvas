@@ -1,0 +1,76 @@
+/* Hextech Canvas — League of Legends Client Design Tokens */
+
+html[data-lol-canvas-theme="active"],
+#lol-canvas-picker-root {
+  --lol-bg-void: #010a13;
+  --lol-bg-client: #06101c;
+  --lol-bg-surface: #0a1626;
+  --lol-bg-elevated: #0f2136;
+  --lol-bg-hover: #142a44;
+  --lol-bg-glass: rgba(4, 13, 24, 0.9);
+
+  --lol-gold-bright: #f0e6d2;
+  --lol-gold-primary: #c89b3c;
+  --lol-gold-mid: #a37b2d;
+  --lol-gold-dark: #785a28;
+  --lol-gold-border: rgba(200, 155, 60, 0.38);
+  --lol-gold-border-strong: rgba(200, 155, 60, 0.78);
+
+  --lol-cyan: #0ac8b9;
+  --lol-cyan-bright: #00e5d4;
+  --lol-cyan-soft: rgba(10, 200, 185, 0.18);
+  --lol-cyan-border: rgba(10, 200, 185, 0.55);
+
+  --lol-text-primary: #f0e6d2;
+  --lol-text-secondary: #cdbe91;
+  --lol-text-muted: #9a9890;
+  --lol-danger: #e05252;
+
+  --lol-font-display: 'Cinzel', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --lol-font-ui: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+
+  --lol-shadow-card: 0 10px 26px rgba(0, 0, 0, 0.65);
+  --lol-shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.85);
+}
+
+@keyframes lolLockInShimmer {
+  0% {
+    box-shadow: 0 0 0 0 rgba(10, 200, 185, 0.85), 0 0 24px rgba(200, 155, 60, 0.9);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(10, 200, 185, 0.35), 0 0 36px rgba(240, 230, 210, 0.95);
+  }
+  100% {
+    box-shadow: var(--lol-shadow-card);
+  }
+}
+
+@keyframes lolModalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+html[data-lol-canvas-theme="active"] ::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+html[data-lol-canvas-theme="active"] ::-webkit-scrollbar-track {
+  background: var(--lol-bg-void);
+}
+
+html[data-lol-canvas-theme="active"] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--lol-gold-dark), #4a3718);
+  border: 1px solid rgba(200, 155, 60, 0.3);
+  border-radius: 4px;
+}
+
+html[data-lol-canvas-theme="active"] ::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--lol-gold-primary), var(--lol-gold-dark));
+}

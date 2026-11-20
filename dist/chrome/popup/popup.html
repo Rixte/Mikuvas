@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hextech Canvas</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-shell">
+    <header class="popup-header">
+      <div class="brand">
+        <img src="../assets/icons/icon48.png" alt="Hextech Canvas Crest" class="brand-icon" />
+        <div class="brand-text">
+          <h1>Hextech Canvas</h1>
+          <span class="subtitle">LoL Champion Gallery</span>
+        </div>
+      </div>
+      <span id="patch-badge" class="patch-badge" title="Riot Data Dragon Patch">Patch ...</span>
+    </header>
+
+    <main class="popup-main">
+      <!-- Master Switch -->
+      <section class="panel master-panel">
+        <label class="switch-row master-switch-row" for="toggle-enabled">
+          <div class="switch-copy">
+            <span class="switch-title">Enable Hextech Canvas</span>
+            <span id="status-desc" class="switch-desc">Active on Canvas tabs</span>
+          </div>
+          <span class="hex-switch">
+            <input type="checkbox" id="toggle-enabled" />
+            <span class="hex-slider"></span>
+          </span>
+        </label>
+      </section>
+
+      <!-- Feature Toggles -->
+      <section class="panel">
+        <h2 class="section-heading">Gallery &amp; Theme Options</h2>
+
+        <label class="switch-row" for="toggle-subpages">
+          <div class="switch-copy">
+            <span class="switch-title">Theme All Canvas Pages</span>
+            <span class="switch-desc">Modules, Assignments, Grades &amp; Sidebars</span>
+          </div>
+          <span class="hex-switch">
+            <input type="checkbox" id="toggle-subpages" />
+            <span class="hex-slider"></span>
+          </span>
+        </label>
+
+        <label class="switch-row" for="toggle-mastery">
+          <div class="switch-copy">
+            <span class="switch-title">Mastery &amp; Grade Rank Badges</span>
+            <span class="switch-desc">Match card borders &amp; crests to course grades</span>
+          </div>
+          <span class="hex-switch">
+            <input type="checkbox" id="toggle-mastery" />
+            <span class="hex-slider"></span>
+          </span>
+        </label>
+
+        <label class="switch-row" for="toggle-filterbar">
+          <div class="switch-copy">
+            <span class="switch-title">Champion Filter &amp; Search Bar</span>
+            <span class="switch-desc">Search courses, champions, roles &amp; terms</span>
+          </div>
+          <span class="hex-switch">
+            <input type="checkbox" id="toggle-filterbar" />
+            <span class="hex-slider"></span>
+          </span>
+        </label>
+      </section>
+
+      <!-- Custom University Canvas Domains -->
+      <section class="panel">
+        <h2 class="section-heading">Custom Canvas Domains</h2>
+        <p class="helper-text">
+          <code>*.instructure.com</code> is enabled automatically. Add custom university URLs below (e.g. <code>canvas.school.edu</code>).
+        </p>
+
+        <button type="button" id="btn-enable-current" class="btn-cyan hidden">
+          Enable on <span id="current-host-label"></span>
+        </button>
+
+        <form id="custom-domain-form" class="domain-form">
+          <input
+            type="text"
+            id="domain-input"
+            class="domain-input"
+            placeholder="canvas.university.edu"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Custom Canvas domain"
+          />
+          <button type="submit" class="btn-gold">Add</button>
+        </form>
+
+        <ul id="domain-list" class="domain-list"></ul>
+      </section>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <footer class="popup-footer">
+      <button type="button" id="btn-refresh-roster" class="btn-ghost">Refresh Roster</button>
+      <button type="button" id="btn-reset-mappings" class="btn-ghost btn-danger-hover">Reset Champions</button>
+    </footer>
+  </div>
+
+  <script src="../shared/browser-api.js"></script>
+  <script src="../shared/fallback-champions.js"></script>
+  <script src="../shared/utils.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

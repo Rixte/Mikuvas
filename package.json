@@ -1,0 +1,15 @@
+{
+  "name": "hextech-canvas",
+  "version": "1.0.0",
+  "description": "Chrome and Firefox extension that transforms Canvas LMS into a League of Legends Champion Gallery while preserving 100% of native Canvas functionality.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "icons": "node scripts/generate-icons.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/unit.test.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
