@@ -151,7 +151,7 @@
       lolIcons?.revert();
     }
 
-    scheduleContrastGuard(180);
+    scheduleContrastGuard(60);
   }
 
   function scheduleRender() {

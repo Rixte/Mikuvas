@@ -608,6 +608,143 @@ html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .dropdown-menu 
   color: #ffffff !important;
 }
 
+/* ==========================================================================
+   7b. Dashboard Course Options Popover (Color / Nickname / Move Menu)
+       Styled cleanly in Hextech dark navy while keeping color swatches intact.
+   ========================================================================== */
+html[data-lol-canvas-theme="active"] .ColorPicker__Container,
+html[data-lol-canvas-theme="active"] [data-position-content] > span[class*="view"],
+html[data-lol-canvas-theme="active"] [data-position-content] > div[class*="view"],
+html[data-lol-canvas-theme="active"] [class*="popoverContent"],
+html[data-lol-canvas-theme="active"] [class*="position__content"] > span,
+html[data-lol-canvas-theme="active"] [class*="position__content"] > div {
+  background-color: var(--lol-bg-surface) !important;
+  color: var(--lol-text-primary) !important;
+  border-color: var(--lol-gold-border-strong) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75) !important;
+}
+
+/* Popover text, labels, headings, and Move list items */
+html[data-lol-canvas-theme="active"] .ColorPicker__Container,
+html[data-lol-canvas-theme="active"] .ColorPicker__Container label,
+html[data-lol-canvas-theme="active"] .ColorPicker__Container span:not(.ColorPicker__ColorBlock),
+html[data-lol-canvas-theme="active"] .ColorPicker__Container p,
+html[data-lol-canvas-theme="active"] .ColorPicker__Container h1,
+html[data-lol-canvas-theme="active"] .ColorPicker__Container h2,
+html[data-lol-canvas-theme="active"] .ColorPicker__Container h3,
+html[data-lol-canvas-theme="active"] [data-position-content] label,
+html[data-lol-canvas-theme="active"] [data-position-content] h2,
+html[data-lol-canvas-theme="active"] [data-position-content] h3,
+html[data-lol-canvas-theme="active"] [data-position-content] p {
+  color: var(--lol-text-primary) !important;
+  font-family: var(--lol-font-sans) !important;
+}
+
+/* Tabs inside Course Options (Color / Move) */
+html[data-lol-canvas-theme="active"] [data-position-content] [role="tablist"],
+html[data-lol-canvas-theme="active"] .ColorPicker__Container [role="tablist"] {
+  background-color: transparent !important;
+  border-bottom: 1px solid var(--lol-border-subtle) !important;
+}
+
+html[data-lol-canvas-theme="active"] [data-position-content] [role="tab"],
+html[data-lol-canvas-theme="active"] .ColorPicker__Container [role="tab"] {
+  background-color: transparent !important;
+  color: var(--lol-text-secondary) !important;
+  font-weight: 600 !important;
+}
+
+html[data-lol-canvas-theme="active"] [data-position-content] [role="tab"]:hover,
+html[data-lol-canvas-theme="active"] .ColorPicker__Container [role="tab"]:hover {
+  color: #ffffff !important;
+}
+
+html[data-lol-canvas-theme="active"] [data-position-content] [role="tab"][aria-selected="true"],
+html[data-lol-canvas-theme="active"] .ColorPicker__Container [role="tab"][aria-selected="true"] {
+  color: #ffffff !important;
+  border-bottom: 2px solid var(--lol-gold-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"] [data-position-content] [role="tabpanel"],
+html[data-lol-canvas-theme="active"] .ColorPicker__Container [role="tabpanel"] {
+  background-color: transparent !important;
+  color: var(--lol-text-primary) !important;
+}
+
+/* Nickname & Hex Color inputs inside the popover */
+html[data-lol-canvas-theme="active"] [data-position-content] [class*="textInput__facade"],
+html[data-lol-canvas-theme="active"] .ColorPicker__Container [class*="textInput__facade"] {
+  background-color: var(--lol-bg-void) !important;
+  border: 1px solid var(--lol-border-medium) !important;
+  border-radius: 6px !important;
+  color: #ffffff !important;
+}
+
+html[data-lol-canvas-theme="active"] [data-position-content] input,
+html[data-lol-canvas-theme="active"] .ColorPicker__Container input {
+  background-color: transparent !important;
+  color: #ffffff !important;
+}
+
+html[data-lol-canvas-theme="active"] [data-position-content] input::placeholder,
+html[data-lol-canvas-theme="active"] .ColorPicker__Container input::placeholder {
+  color: var(--lol-text-muted) !important;
+}
+
+/* Move tab options & menu items inside popover */
+html[data-lol-canvas-theme="active"] [data-position-content] [role="menuitem"],
+html[data-lol-canvas-theme="active"] [data-position-content] [role="option"],
+html[data-lol-canvas-theme="active"] [data-position-content] ul li button,
+html[data-lol-canvas-theme="active"] [data-position-content] ul li a {
+  background-color: transparent !important;
+  color: var(--lol-text-primary) !important;
+  border-radius: 5px !important;
+}
+
+html[data-lol-canvas-theme="active"] [data-position-content] [role="menuitem"]:hover,
+html[data-lol-canvas-theme="active"] [data-position-content] [role="option"]:hover,
+html[data-lol-canvas-theme="active"] [data-position-content] ul li button:hover,
+html[data-lol-canvas-theme="active"] [data-position-content] ul li a:hover {
+  background-color: var(--lol-bg-hover) !important;
+  color: #ffffff !important;
+}
+
+/* Popover Cancel / Apply / Close buttons (excluding color swatches) */
+html[data-lol-canvas-theme="active"] .ColorPicker__Container button:not([class*="ColorBlock"]):not([style*="background"]),
+html[data-lol-canvas-theme="active"] [data-position-content] button:not([class*="ColorBlock"]):not([style*="background"]):not([role="tab"]):not([role="menuitem"]) {
+  background-color: var(--lol-bg-elevated) !important;
+  border-color: var(--lol-border-medium) !important;
+  color: #f4f6f9 !important;
+  border-radius: 6px !important;
+}
+
+html[data-lol-canvas-theme="active"] .ColorPicker__Container button:not([class*="ColorBlock"]):not([style*="background"]):hover,
+html[data-lol-canvas-theme="active"] [data-position-content] button:not([class*="ColorBlock"]):not([style*="background"]):not([role="tab"]):not([role="menuitem"]):hover {
+  background-color: var(--lol-bg-hover) !important;
+  border-color: var(--lol-gold-border-strong) !important;
+  color: #ffffff !important;
+}
+
+html[data-lol-canvas-theme="active"] .ColorPicker__Container button[type="submit"],
+html[data-lol-canvas-theme="active"] [data-position-content] button[type="submit"] {
+  background-color: var(--lol-cyan) !important;
+  border-color: var(--lol-cyan-bright) !important;
+  color: #04101a !important;
+  font-weight: 700 !important;
+}
+
+html[data-lol-canvas-theme="active"] .ColorPicker__Container button[type="submit"] span,
+html[data-lol-canvas-theme="active"] [data-position-content] button[type="submit"] span {
+  color: #04101a !important;
+}
+
+html[data-lol-canvas-theme="active"] .ColorPicker__Container svg,
+html[data-lol-canvas-theme="active"] [data-position-content] svg {
+  color: var(--lol-text-secondary) !important;
+  fill: currentColor !important;
+}
+
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] code,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] pre {
   background-color: var(--lol-bg-client) !important;

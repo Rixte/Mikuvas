@@ -21,7 +21,8 @@
     '.tox-tinymce',
     '.mce-content-body',
     '#speedgrader_iframe',
-    '.ColorPicker__Container'
+    '.ColorPicker__ColorBlock',
+    '[class*="ColorBlock"]'
   ].join(',');
 
   const SCAN_ROOT_SELECTORS = [
@@ -29,6 +30,8 @@
     '#right-side',
     '#left-side',
     '#nav-tray-portal',
+    '.ColorPicker__Container',
+    '[data-position-content]',
     '[role="dialog"]',
     '[role="menu"]',
     '[role="listbox"]'

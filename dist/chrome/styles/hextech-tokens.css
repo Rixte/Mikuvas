@@ -107,24 +107,79 @@ html[data-lol-canvas-theme="active"][data-lol-card-size="portrait"] {
    Modeled after the modern League of Legends in-game cursor (Patch 8.14+):
    - Default: Faceted metallic bronze-gold arrowhead with recessed V-notch
    - Interactive/Hover: Illuminated Hextech cyan-blue arrowhead with gold trim
+   Uses !important across the DOM so Canvas's own cursor:pointer / cursor:default
+   rules (e.g. on .ic-DashboardCard__header_hero card images) never revert it.
    ========================================================================== */
-html[data-lol-canvas-theme="active"][data-lol-cursor="active"],
-html[data-lol-canvas-theme="active"][data-lol-cursor="active"] body {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fff2c9'/%3E%3Cstop offset='45%25' stop-color='%23d8ad56'/%3E%3Cstop offset='100%25' stop-color='%23916622'/%3E%3C/linearGradient%3E%3ClinearGradient id='g2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23c4943a'/%3E%3Cstop offset='100%25' stop-color='%23593a0f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 2 L26 11.2 L16.2 16.2 L11.2 26 Z' fill='%23120d07' stroke='%23120d07' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpolygon points='2.8,2.8 24.4,11.1 15.6,15.6' fill='url(%23g1)'/%3E%3Cpolygon points='2.8,2.8 15.6,15.6 11.1,24.4' fill='url(%23g2)'/%3E%3Cpolygon points='7.4,7.4 18.8,11.8 14.3,14.3 11.8,18.8' fill='%23332412' fill-opacity='0.62'/%3E%3Cpath d='M3.2 3.2 L24 11.1' stroke='%23fff8e1' stroke-width='0.9' stroke-linecap='round' opacity='0.85'/%3E%3Cpath d='M3.2 3.2 L15.4 15.4' stroke='%23f5d996' stroke-width='0.8' opacity='0.75'/%3E%3C/svg%3E") 2 2, auto;
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] {
+  --lol-cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fff2c9'/%3E%3Cstop offset='45%25' stop-color='%23d8ad56'/%3E%3Cstop offset='100%25' stop-color='%23916622'/%3E%3C/linearGradient%3E%3ClinearGradient id='g2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23c4943a'/%3E%3Cstop offset='100%25' stop-color='%23593a0f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 2 L26 11.2 L16.2 16.2 L11.2 26 Z' fill='%23120d07' stroke='%23120d07' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpolygon points='2.8,2.8 24.4,11.1 15.6,15.6' fill='url(%23g1)'/%3E%3Cpolygon points='2.8,2.8 15.6,15.6 11.1,24.4' fill='url(%23g2)'/%3E%3Cpolygon points='7.4,7.4 18.8,11.8 14.3,14.3 11.8,18.8' fill='%23332412' fill-opacity='0.62'/%3E%3Cpath d='M3.2 3.2 L24 11.1' stroke='%23fff8e1' stroke-width='0.9' stroke-linecap='round' opacity='0.85'/%3E%3Cpath d='M3.2 3.2 L15.4 15.4' stroke='%23f5d996' stroke-width='0.8' opacity='0.75'/%3E%3C/svg%3E") 2 2, auto;
+  --lol-cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='c1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23e3ffff'/%3E%3Cstop offset='45%25' stop-color='%232edcff'/%3E%3Cstop offset='100%25' stop-color='%230c82b8'/%3E%3C/linearGradient%3E%3ClinearGradient id='c2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2318b0e0'/%3E%3Cstop offset='100%25' stop-color='%2308486e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 2 L26 11.2 L16.2 16.2 L11.2 26 Z' fill='%2307131e' stroke='%2307131e' stroke-width='2.8' stroke-linejoin='round'/%3E%3Cpolygon points='2.8,2.8 24.4,11.1 15.6,15.6' fill='url(%23c1)'/%3E%3Cpolygon points='2.8,2.8 15.6,15.6 11.1,24.4' fill='url(%23c2)'/%3E%3Cpath d='M2.8 2.8 L24.4 11.1 L15.6 15.6 L11.1 24.4 Z' fill='none' stroke='%23f0d07a' stroke-width='1.15' stroke-linejoin='round'/%3E%3Cpolygon points='7.6,7.6 18.2,11.7 14.3,14.3 11.7,18.2' fill='%23062638' fill-opacity='0.52'/%3E%3Cpath d='M3.4 3.4 L15.2 15.2' stroke='%23ffffff' stroke-width='0.95' opacity='0.85'/%3E%3C/svg%3E") 2 2, pointer;
+  cursor: var(--lol-cursor-default) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] *,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] *::before,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] *::after {
+  cursor: var(--lol-cursor-default) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]),
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] textarea,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] [contenteditable="true"],
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] [contenteditable="true"] * {
+  cursor: text !important;
 }
 
 html[data-lol-canvas-theme="active"][data-lol-cursor="active"] a,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] a *,
 html[data-lol-canvas-theme="active"][data-lol-cursor="active"] button,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] button *,
 html[data-lol-canvas-theme="active"][data-lol-cursor="active"] [role="button"],
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] [role="button"] *,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] [role="link"],
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] [role="link"] *,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] [role="menuitem"],
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] [role="menuitem"] *,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] [role="tab"],
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] [role="tab"] *,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] [role="option"],
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] summary,
 html[data-lol-canvas-theme="active"][data-lol-cursor="active"] select,
 html[data-lol-canvas-theme="active"][data-lol-cursor="active"] label,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] label *,
 html[data-lol-canvas-theme="active"][data-lol-cursor="active"] input[type="button"],
 html[data-lol-canvas-theme="active"][data-lol-cursor="active"] input[type="submit"],
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] input[type="reset"],
 html[data-lol-canvas-theme="active"][data-lol-cursor="active"] input[type="checkbox"],
 html[data-lol-canvas-theme="active"][data-lol-cursor="active"] input[type="radio"],
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .ic-DashboardCard__header,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .ic-DashboardCard__header_hero,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .ic-DashboardCard__header_hero *,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .ic-DashboardCard__header-hero,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .ic-DashboardCard__header-hero *,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .ic-DashboardCard__header_image,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .ic-DashboardCard__header_image *,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .ic-DashboardCard__header_content,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .ic-DashboardCard__header-content,
 html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .ic-DashboardCard__link,
-html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .ic-DashboardCard__action {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='c1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23e3ffff'/%3E%3Cstop offset='45%25' stop-color='%232edcff'/%3E%3Cstop offset='100%25' stop-color='%230c82b8'/%3E%3C/linearGradient%3E%3ClinearGradient id='c2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2318b0e0'/%3E%3Cstop offset='100%25' stop-color='%2308486e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 2 L26 11.2 L16.2 16.2 L11.2 26 Z' fill='%2307131e' stroke='%2307131e' stroke-width='2.8' stroke-linejoin='round'/%3E%3Cpolygon points='2.8,2.8 24.4,11.1 15.6,15.6' fill='url(%23c1)'/%3E%3Cpolygon points='2.8,2.8 15.6,15.6 11.1,24.4' fill='url(%23c2)'/%3E%3Cpath d='M2.8 2.8 L24.4 11.1 L15.6 15.6 L11.1 24.4 Z' fill='none' stroke='%23f0d07a' stroke-width='1.15' stroke-linejoin='round'/%3E%3Cpolygon points='7.6,7.6 18.2,11.7 14.3,14.3 11.7,18.2' fill='%23062638' fill-opacity='0.52'/%3E%3Cpath d='M3.4 3.4 L15.2 15.2' stroke='%23ffffff' stroke-width='0.95' opacity='0.85'/%3E%3C/svg%3E") 2 2, pointer;
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .ic-DashboardCard__link *,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .ic-DashboardCard__action,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .ic-DashboardCard__action *,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .ic-DashboardCard__header-button,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .lol-card-more-btn,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .lol-card-more-btn *,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .lol-card-picker-btn,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .lol-card-picker-btn *,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .lol-champ-tile,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .lol-champ-tile *,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .lol-skin-card,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .lol-skin-card *,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .lol-role-pill,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .lol-picker-close,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .lol-btn-primary,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .lol-btn-secondary,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .btn,
+html[data-lol-canvas-theme="active"][data-lol-cursor="active"] .Button {
+  cursor: var(--lol-cursor-pointer) !important;
 }
 
 @keyframes lolLockInShimmer {

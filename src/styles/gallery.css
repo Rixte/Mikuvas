@@ -127,8 +127,10 @@ html[data-lol-canvas-theme="active"] .ic-DashboardCard:hover .ic-DashboardCard__
 
 /* Hide Canvas-uploaded thumbnail img inside header_hero without removing it from React */
 html[data-lol-canvas-theme="active"] .ic-DashboardCard__header_hero img,
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-hero img {
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-hero img,
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header_image img {
   opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 /* Smooth multi-stop bottom scrim so artwork breathes up top and Course Name shines below */
