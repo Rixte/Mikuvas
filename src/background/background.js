@@ -35,6 +35,7 @@
     'shared/utils.js',
     'content/canvas-api.js',
     'content/contrast-guard.js',
+    'content/lol-icons.js',
     'content/picker.js',
     'content/gallery.js',
     'content/content.js'
@@ -347,7 +348,9 @@
         ...utils.DEFAULT_SETTINGS,
         enabled: existing.enabled !== undefined ? existing.enabled : true,
         themeSubpages: existing.themeSubpages !== undefined ? existing.themeSubpages : true,
-        showMasteryBadges: existing.showMasteryBadges !== undefined ? existing.showMasteryBadges : true,
+        showMasteryGrades: existing.showMasteryGrades !== undefined ? existing.showMasteryGrades : true,
+        lolCursor: existing.lolCursor !== undefined ? existing.lolCursor : true,
+        lolIcons: existing.lolIcons !== undefined ? existing.lolIcons : true,
         cardSize: validSize,
         shuffleSeed: Number(existing.shuffleSeed) || 0
       };

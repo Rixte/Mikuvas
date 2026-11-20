@@ -364,6 +364,9 @@
     <span>Mock Harness:</span>
     <button type="button" id="harness-toggle">Toggle ON/OFF</button>
     <button type="button" id="harness-size">Cycle Size</button>
+    <button type="button" id="harness-mastery">Toggle Mastery</button>
+    <button type="button" id="harness-cursor">Toggle Cursor</button>
+    <button type="button" id="harness-icons">Toggle LoL Icons</button>
   </div>
 
   <script>
@@ -371,7 +374,9 @@
       settings: {
         enabled: true,
         themeSubpages: true,
-        showMasteryBadges: true,
+        showMasteryGrades: true,
+        lolCursor: true,
+        lolIcons: true,
         cardSize: 'canvas',
         shuffleSeed: 0
       },
@@ -439,7 +444,6 @@
   <script src="../../src/shared/fallback-champions.js"></script>
   <script src="../../src/shared/utils.js"></script>
   <script src="../../src/content/canvas-api.js"></script>
-  <script src="../../src/content/contrast-guard.js"></script>
   <script>
     window.HextechCanvas.canvasApi.fetchCourseGrades = async () => new Map([
       ['10101', { score: 96.4, grade: 'A' }],
@@ -448,6 +452,8 @@
       ['10104', { score: 78.0, grade: 'C+' }]
     ]);
   </script>
+  <script src="../../src/content/contrast-guard.js"></script>
+  <script src="../../src/content/lol-icons.js"></script>
   <script src="../../src/content/picker.js"></script>
   <script src="../../src/content/gallery.js"></script>
   <script src="../../src/content/content.js"></script>
@@ -460,6 +466,15 @@
     document.getElementById('harness-size').addEventListener('click', () => {
       const idx = (sizes.indexOf(mockStore.settings.cardSize) + 1) % sizes.length;
       window.chrome.storage.local.set({ settings: { ...mockStore.settings, cardSize: sizes[idx] } });
+    });
+    document.getElementById('harness-mastery').addEventListener('click', () => {
+      window.chrome.storage.local.set({ settings: { ...mockStore.settings, showMasteryGrades: !mockStore.settings.showMasteryGrades } });
+    });
+    document.getElementById('harness-cursor').addEventListener('click', () => {
+      window.chrome.storage.local.set({ settings: { ...mockStore.settings, lolCursor: !mockStore.settings.lolCursor } });
+    });
+    document.getElementById('harness-icons').addEventListener('click', () => {
+      window.chrome.storage.local.set({ settings: { ...mockStore.settings, lolIcons: !mockStore.settings.lolIcons } });
     });
   </script>
 </body>

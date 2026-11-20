@@ -4,7 +4,6 @@
   if (window.__hextechCanvasInitialized) return;
   window.__hextechCanvasInitialized = true;
 
-  // Hand off cleanly from document_start early observer
   if (window.__hextechEarlyObserver) {
     try {
       window.__hextechEarlyObserver.disconnect();
@@ -15,7 +14,7 @@
   }
 
   const root = (globalThis.HextechCanvas = globalThis.HextechCanvas || {});
-  const { api, utils, canvasApi, contrastGuard, gallery, FALLBACK_CHAMPIONS, FALLBACK_DDRAGON_VERSION } = root;
+  const { api, utils, canvasApi, contrastGuard, lolIcons, gallery, FALLBACK_CHAMPIONS, FALLBACK_DDRAGON_VERSION } = root;
 
   const EARLY_STATE_KEY = '__hextech_canvas_state';
   const EARLY_ART_KEY = '__hextech_canvas_art';
@@ -40,6 +39,7 @@
         JSON.stringify({
           enabled: Boolean(state.settings.enabled),
           themeSubpages: Boolean(state.settings.themeSubpages),
+          lolCursor: Boolean(state.settings.lolCursor),
           cardSize: state.settings.cardSize || 'canvas'
         })
       );
@@ -67,9 +67,15 @@
       } else {
         delete html.dataset.lolSubpages;
       }
+      if (state.settings.lolCursor) {
+        html.dataset.lolCursor = 'active';
+      } else {
+        delete html.dataset.lolCursor;
+      }
     } else {
       delete html.dataset.lolCanvasTheme;
       delete html.dataset.lolSubpages;
+      delete html.dataset.lolCursor;
       delete html.dataset.lolCardSize;
     }
     syncEarlyPaintHint();
@@ -121,6 +127,7 @@
 
     if (!state.settings.enabled) {
       gallery.teardown();
+      lolIcons?.revert();
       contrastGuard?.revert();
       return;
     }
@@ -136,6 +143,12 @@
         onResetMapping: resetCourseMapping
       });
       syncEarlyArtCache(artCache);
+    }
+
+    if (state.settings.lolIcons) {
+      lolIcons?.apply();
+    } else {
+      lolIcons?.revert();
     }
 
     scheduleContrastGuard(180);
@@ -154,7 +167,14 @@
     if (target instanceof Element && target.closest('[data-lol-canvas]')) return true;
 
     const nodes = [...mutation.addedNodes, ...mutation.removedNodes];
-    if (nodes.length > 0 && nodes.every((n) => n instanceof Element && n.hasAttribute('data-lol-canvas'))) {
+    if (
+      nodes.length > 0 &&
+      nodes.every(
+        (n) =>
+          n instanceof Element &&
+          (n.hasAttribute('data-lol-canvas') || n.hasAttribute('data-lol-orig-text-wrap'))
+      )
+    ) {
       return true;
     }
     return false;
@@ -211,7 +231,9 @@
   }
 
   async function loadGradesIfNeeded() {
-    if (state.gradesFetched || !canvasApi.isDashboardPage()) return;
+    if (state.gradesFetched || !state.settings.showMasteryGrades || !canvasApi.isDashboardPage()) {
+      return;
+    }
     state.gradesFetched = true;
     state.gradesMap = await canvasApi.fetchCourseGrades();
   }
@@ -220,6 +242,7 @@
     if (!canvasApi.isCanvasPage()) {
       delete document.documentElement.dataset.lolCanvasTheme;
       delete document.documentElement.dataset.lolSubpages;
+      delete document.documentElement.dataset.lolCursor;
       delete document.documentElement.dataset.lolCardSize;
       return;
     }
@@ -233,10 +256,10 @@
 
       await Promise.all([loadChampionRoster(), loadGradesIfNeeded()]);
       renderNow();
-      // Secondary contrast sweep after lazy React tabs (Calendar/Inbox/Discussions v2) hydrate
       scheduleContrastGuard(1200);
     } else {
       gallery.teardown();
+      lolIcons?.revert();
       contrastGuard?.revert();
       startObserver();
     }
@@ -260,7 +283,7 @@
       if (state.settings.enabled && state.champions === FALLBACK_CHAMPIONS) {
         await loadChampionRoster();
       }
-      if (state.settings.enabled) {
+      if (state.settings.enabled && state.settings.showMasteryGrades) {
         await loadGradesIfNeeded();
       }
       renderNow();
@@ -282,6 +305,7 @@
     renderNow,
     teardown: () => {
       gallery.teardown();
+      lolIcons?.revert();
       contrastGuard?.revert();
     },
     getState: () => state

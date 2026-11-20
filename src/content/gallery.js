@@ -6,6 +6,10 @@
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
+  // Crisp League of Legends Champion Select warrior helm / crest silhouette
+  const CHAMPION_SELECT_ICON_PATH =
+    'M12 2L4.5 5.4V11.2C4.5 16.3 7.8 20.6 12 22.5C16.2 20.6 19.5 16.3 19.5 11.2V5.4L12 2ZM12 5.4L16.3 7.5L15.1 13.6L12 15.8L8.9 13.6L7.7 7.5L12 5.4ZM12 7.8L10 9.1L10.7 12.2L12 13.1L13.3 12.2L14 9.1L12 7.8ZM9.6 16.2L12 17.9L14.4 16.2L12 19.8L9.6 16.2Z';
+
   function makeSvgIcon(pathD, viewBox = '0 0 24 24') {
     const svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('viewBox', viewBox);
@@ -14,6 +18,78 @@
     path.setAttribute('d', pathD);
     svg.appendChild(path);
     return svg;
+  }
+
+  /**
+   * Builds a crisp, dead-center vertical three-dot ellipsis SVG so Canvas's native
+   * 3-dot course menu button matches the exact optical weight & alignment of our
+   * Champion Select button across Compact, Canvas Default, and Tall Portrait sizes.
+   */
+  function makeCleanMoreDotsSvg() {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('data-lol-canvas', 'more-dots');
+    svg.classList.add('lol-more-dots-icon');
+    for (const cy of [5.5, 12, 18.5]) {
+      const circle = document.createElementNS(SVG_NS, 'circle');
+      circle.setAttribute('cx', '12');
+      circle.setAttribute('cy', String(cy));
+      circle.setAttribute('r', '2.1');
+      svg.appendChild(circle);
+    }
+    return svg;
+  }
+
+  /**
+   * Builds an authentic two-tone League of Legends Champion Mastery winged crest + gem SVG.
+   */
+  function makeMasteryCrestSvg(wingColor, gemColor) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('lol-mastery-crest');
+
+    // Gold winged shield crest
+    const wings = document.createElementNS(SVG_NS, 'path');
+    wings.setAttribute(
+      'd',
+      'M12 2L14.8 5.2L21 4.2L18.2 10.6L20 14.2L12 21.8L4 14.2L5.8 10.6L3 4.2L9.2 5.2L12 2ZM12 5.2L9.9 7.5L6.5 7L8.1 10.8L6.9 13.4L12 18.4L17.1 13.4L15.9 10.8L17.5 7L14.1 7.5L12 5.2Z'
+    );
+    wings.setAttribute('fill', wingColor || '#d4aa52');
+
+    // Center Mastery crystal diamond (cyan M7, purple M6, crimson M5, gold M4, etc.)
+    const gem = document.createElementNS(SVG_NS, 'path');
+    gem.setAttribute('d', 'M12 7.2L15.2 11.8L12 16.4L8.8 11.8L12 7.2Z');
+    gem.setAttribute('fill', gemColor || '#1ce8dc');
+
+    svg.append(wings, gem);
+    return svg;
+  }
+
+  /**
+   * Non-destructively normalizes Canvas's native 3-dot options button glyph so it
+   * never mis-scales or drifts off-center when switching card sizes.
+   */
+  function polishNativeMoreButton(cardEl) {
+    const moreBtn = cardEl.querySelector('.ic-DashboardCard__header-button');
+    if (!moreBtn || moreBtn.querySelector('[data-lol-canvas="more-dots"]')) return;
+
+    // Hide Canvas's internal icon/text nodes non-destructively (keeps React click handler intact)
+    for (const child of moreBtn.querySelectorAll('svg:not([data-lol-canvas="more-dots"]), i')) {
+      child.setAttribute('data-lol-orig-icon-hidden', '1');
+    }
+    for (const node of Array.from(moreBtn.childNodes)) {
+      if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+        const wrap = document.createElement('span');
+        wrap.setAttribute('data-lol-orig-text-wrap', '1');
+        wrap.setAttribute('data-lol-orig-icon-hidden', '1');
+        wrap.textContent = node.textContent;
+        moreBtn.replaceChild(wrap, node);
+      }
+    }
+
+    moreBtn.appendChild(makeCleanMoreDotsSvg());
   }
 
   function getCardCourseMetadata(cardEl, fallbackIdx) {
@@ -30,12 +106,6 @@
     return { courseId, courseTitle, courseSubtitle };
   }
 
-  /**
-   * Resolves the best-framed full-bleed artwork URL for the active card size:
-   * - Native Canvas (262x262) & Compact (226x234): face-centered 1:1 square tileUrl
-   *   with Riot HD splashUrl as fallback.
-   * - Tall Portrait (248x344): vertical 9:16 loadScreenUrl.
-   */
   function resolveCardArtUrls(champion, manual, hasManualOverride, skinNum, cardSize) {
     if (!champion) return { primary: '', fallback: '' };
 
@@ -73,7 +143,6 @@
     const champById = new Map(champions.map((c) => [c.id, c]));
     const usedIds = new Set();
 
-    // Reserve manually selected champions first so defaults don't duplicate them
     for (const [idx, card] of cards.entries()) {
       const meta = getCardCourseMetadata(card, idx);
       const manual = courseMappings?.[meta.courseId];
@@ -102,8 +171,6 @@
       }
       if (champion) usedIds.add(champion.id);
 
-      const gradeInfo = gradesMap?.get(meta.courseId) || null;
-      const rankTier = utils.getRankTierFromScore(gradeInfo?.score ?? null);
       const { primary: primaryArtUrl, fallback: fallbackArtUrl } = resolveCardArtUrls(
         champion,
         manual,
@@ -118,63 +185,61 @@
 
       card.style.setProperty('--lol-champ-art', primaryArtUrl ? `url("${primaryArtUrl}")` : 'none');
       card.style.setProperty('--lol-champ-fallback', fallbackArtUrl ? `url("${fallbackArtUrl}")` : 'none');
-      card.style.setProperty('--lol-tier-color', rankTier.color);
-      card.style.setProperty('--lol-tier-accent', rankTier.accent);
-      card.style.setProperty('--lol-tier-glow', rankTier.glow);
       card.dataset.lolCourseId = meta.courseId;
 
       const headerEl = card.querySelector('.ic-DashboardCard__header') || card;
 
-      // 1. Optional slim Top-Left Grade / Mastery Badge
-      let topBadges = headerEl.querySelector('[data-lol-canvas="top-badges"]');
-      const formattedGrade = utils.formatGradeBadge(gradeInfo?.score, gradeInfo?.grade);
-      if (settings.showMasteryBadges && (rankTier.hasScore || formattedGrade)) {
-        if (!topBadges) {
-          topBadges = document.createElement('div');
-          topBadges.className = 'lol-card-top-badges';
-          topBadges.setAttribute('data-lol-canvas', 'top-badges');
-          headerEl.appendChild(topBadges);
+      // Ensure native 3-dot menu icon is optically centered & properly scaled
+      polishNativeMoreButton(card);
+
+      // 1. Togglable Champion Mastery Grade Badge (top-left, only shown when course has a grade)
+      const gradeInfo = gradesMap?.get(meta.courseId) || null;
+      const mastery = gradeInfo ? utils.getMasteryTierFromScore(gradeInfo.score) : null;
+      const formattedGrade = gradeInfo ? utils.formatGradeBadge(gradeInfo.score, gradeInfo.grade) : '';
+      let masteryBadge = headerEl.querySelector('[data-lol-canvas="mastery-badge"]');
+
+      if (settings.showMasteryGrades && mastery && formattedGrade) {
+        if (!masteryBadge) {
+          masteryBadge = document.createElement('div');
+          masteryBadge.className = 'lol-card-mastery';
+          masteryBadge.setAttribute('data-lol-canvas', 'mastery-badge');
+          headerEl.appendChild(masteryBadge);
         }
-        const badgeSig = `${rankTier.tier}|${formattedGrade}`;
-        if (topBadges.dataset.sig !== badgeSig) {
-          topBadges.dataset.sig = badgeSig;
-          topBadges.textContent = '';
+        const sig = `${mastery.level}|${formattedGrade}`;
+        if (masteryBadge.dataset.sig !== sig) {
+          masteryBadge.dataset.sig = sig;
+          masteryBadge.title = `Champion ${mastery.name} · ${formattedGrade}`;
+          masteryBadge.style.setProperty('--lol-mastery-gem', mastery.gemColor);
+          masteryBadge.style.setProperty('--lol-mastery-border', mastery.borderColor);
+          masteryBadge.style.setProperty('--lol-mastery-glow', mastery.glow);
+          masteryBadge.textContent = '';
 
-          const masteryEl = document.createElement('div');
-          masteryEl.className = 'lol-mastery-badge';
-          masteryEl.appendChild(
-            makeSvgIcon('M12 2L14.9 7.2L20.8 8.1L16.5 12.2L17.5 18L12 15.2L6.5 18L7.5 12.2L3.2 8.1L9.1 7.2L12 2Z')
-          );
+          const crest = makeMasteryCrestSvg(mastery.wingColor, mastery.gemColor);
 
-          const tierLabel = document.createElement('span');
-          tierLabel.textContent = rankTier.tier;
-          masteryEl.appendChild(tierLabel);
+          const levelEl = document.createElement('span');
+          levelEl.className = 'lol-mastery-level';
+          levelEl.textContent = mastery.label;
 
-          if (formattedGrade) {
-            const gradeSpan = document.createElement('span');
-            gradeSpan.className = 'lol-mastery-grade';
-            gradeSpan.textContent = formattedGrade;
-            masteryEl.appendChild(gradeSpan);
-          }
+          const gradeEl = document.createElement('span');
+          gradeEl.className = 'lol-mastery-grade';
+          gradeEl.textContent = formattedGrade;
 
-          topBadges.appendChild(masteryEl);
+          masteryBadge.append(crest, levelEl, gradeEl);
         }
-      } else if (topBadges) {
-        topBadges.remove();
+      } else if (masteryBadge) {
+        masteryBadge.remove();
       }
 
-      // 2. Clean Top-Right Champion Picker Button (paired with Canvas's native 3-dot button)
+      // 2. Champion Select Button (paired cleanly beside Canvas's native 3-dot button)
       let pickerBtn = headerEl.querySelector('[data-lol-canvas="picker-btn"]');
       if (!pickerBtn) {
         pickerBtn = document.createElement('button');
         pickerBtn.type = 'button';
         pickerBtn.className = 'lol-card-picker-btn';
         pickerBtn.setAttribute('data-lol-canvas', 'picker-btn');
-        pickerBtn.setAttribute('aria-label', `Change champion artwork for ${meta.courseTitle}`);
-        pickerBtn.title = 'Change Champion & Skin';
-        pickerBtn.appendChild(
-          makeSvgIcon('M21 19V5C21 3.9 20.1 3 19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19ZM8.5 13.5L11 16.51L14.5 12L19 18H5L8.5 13.5Z')
-        );
+        pickerBtn.setAttribute('aria-label', `Champion Select for ${meta.courseTitle}`);
+        pickerBtn.title = 'Champion Select';
+        pickerBtn.appendChild(makeSvgIcon(CHAMPION_SELECT_ICON_PATH));
         headerEl.appendChild(pickerBtn);
       }
 
@@ -209,12 +274,15 @@
     for (const el of document.querySelectorAll('[data-lol-canvas]')) {
       el.remove();
     }
+    for (const wrap of document.querySelectorAll('.ic-DashboardCard__header-button [data-lol-orig-text-wrap]')) {
+      wrap.replaceWith(document.createTextNode(wrap.textContent || ''));
+    }
+    for (const orig of document.querySelectorAll('.ic-DashboardCard__header-button [data-lol-orig-icon-hidden]')) {
+      orig.removeAttribute('data-lol-orig-icon-hidden');
+    }
     for (const card of document.querySelectorAll('.ic-DashboardCard')) {
       card.style.removeProperty('--lol-champ-art');
       card.style.removeProperty('--lol-champ-fallback');
-      card.style.removeProperty('--lol-tier-color');
-      card.style.removeProperty('--lol-tier-accent');
-      card.style.removeProperty('--lol-tier-glow');
       card.classList.remove('lol-lockin-flash');
       delete card.dataset.lolCourseId;
     }

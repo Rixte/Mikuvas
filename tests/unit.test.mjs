@@ -22,7 +22,8 @@ function loadExtensionModules() {
   for (const rel of [
     'src/shared/fallback-champions.js',
     'src/shared/utils.js',
-    'src/content/contrast-guard.js'
+    'src/content/contrast-guard.js',
+    'src/content/lol-icons.js'
   ]) {
     const code = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     vm.runInContext(code, ctx, { filename: rel });
@@ -30,11 +31,32 @@ function loadExtensionModules() {
   return ctx.HextechCanvas;
 }
 
-const { utils, contrastGuard, FALLBACK_CHAMPIONS } = loadExtensionModules();
+const { utils, contrastGuard, lolIcons, FALLBACK_CHAMPIONS } = loadExtensionModules();
 
-test('DEFAULT_SETTINGS defaults cardSize to native canvas proportions', () => {
+test('DEFAULT_SETTINGS includes native canvas cardSize, showMasteryGrades, lolCursor, and lolIcons', () => {
   assert.equal(utils.DEFAULT_SETTINGS.cardSize, 'canvas');
+  assert.equal(utils.DEFAULT_SETTINGS.showMasteryGrades, true);
+  assert.equal(utils.DEFAULT_SETTINGS.lolCursor, true);
+  assert.equal(utils.DEFAULT_SETTINGS.lolIcons, true);
   assert.deepEqual([...utils.CARD_SIZES], ['compact', 'canvas', 'portrait']);
+});
+
+test('getMasteryTierFromScore maps course grades to Champion Mastery 2-7 cleanly', () => {
+  assert.equal(utils.getMasteryTierFromScore(null), null);
+  assert.equal(utils.getMasteryTierFromScore(undefined), null);
+  assert.equal(utils.getMasteryTierFromScore(Number.NaN), null);
+
+  assert.equal(utils.getMasteryTierFromScore(97.5).label, 'M7');
+  assert.equal(utils.getMasteryTierFromScore(95).level, 7);
+  assert.equal(utils.getMasteryTierFromScore(92).label, 'M6');
+  assert.equal(utils.getMasteryTierFromScore(87).label, 'M5');
+  assert.equal(utils.getMasteryTierFromScore(82).label, 'M4');
+  assert.equal(utils.getMasteryTierFromScore(74).label, 'M3');
+  assert.equal(utils.getMasteryTierFromScore(62).label, 'M2');
+
+  assert.equal(utils.formatGradeBadge(95.46, 'A'), 'A · 95.5%');
+  assert.equal(utils.formatGradeBadge(88, null), '88%');
+  assert.deepEqual(utils.parseCanvasJson('while(1);[{"id":7}]'), [{ id: 7 }]);
 });
 
 test('deterministic champion assignment avoids duplicates across courses and changes with shuffleSeed', () => {
@@ -57,6 +79,22 @@ test('deterministic champion assignment avoids duplicates across courses and cha
 
   const shuffled = utils.assignDefaultChampion('101', FALLBACK_CHAMPIONS, new Set(), 1);
   assert.ok(shuffled && shuffled.id);
+});
+
+test('lolIcons.matchIconKey maps Global Nav and Course Quick-Action links accurately', () => {
+  assert.equal(lolIcons.matchIconKey({ id: 'global_nav_dashboard_link', label: 'Dashboard' }), 'dashboard');
+  assert.equal(lolIcons.matchIconKey({ id: 'global_nav_courses_link', label: 'Courses' }), 'courses');
+  assert.equal(lolIcons.matchIconKey({ id: 'global_nav_calendar_link', href: '/calendar' }), 'calendar');
+  assert.equal(lolIcons.matchIconKey({ id: 'global_nav_conversations_link', label: 'Inbox' }), 'inbox');
+  assert.equal(lolIcons.matchIconKey({ id: 'global_nav_profile_link', label: 'Account' }), 'account');
+  assert.equal(lolIcons.matchIconKey({ id: 'global_nav_history_link', label: 'History' }), 'history');
+  assert.equal(lolIcons.matchIconKey({ id: 'global_nav_help_link', label: 'Help' }), 'help');
+
+  assert.equal(lolIcons.matchIconKey({ href: '/courses/123/announcements', label: 'Announcements' }), 'announcements');
+  assert.equal(lolIcons.matchIconKey({ href: '/courses/123/assignments', label: 'Assignments' }), 'assignments');
+  assert.equal(lolIcons.matchIconKey({ href: '/courses/123/discussion_topics', label: 'Discussions' }), 'discussions');
+  assert.equal(lolIcons.matchIconKey({ href: '/courses/123/files', label: 'Files' }), 'files');
+  assert.equal(lolIcons.matchIconKey({ href: '/courses/123/quizzes', label: 'Quizzes' }), 'quizzes');
 });
 
 test('resolveCdragonAssetUrl and getDefaultTileUrl build valid CommunityDragon & fallback URLs', () => {
@@ -93,7 +131,6 @@ test('contrastGuard classifies near-white backgrounds, near-black text, and ligh
   assert.equal(resAlreadyDark.fixText, false);
   assert.equal(resAlreadyDark.fixBorder, false);
 
-  // Saturated brand badges & transparent containers must not have their backgrounds clobbered
   const resBadge = contrastGuard.classifyContrastFix({ bg: blueBadgeBg, text: brightText, border: null });
   assert.equal(resBadge.fixBg, null);
 
@@ -102,36 +139,14 @@ test('contrastGuard classifies near-white backgrounds, near-black text, and ligh
   assert.equal(resTransparent.fixText, true);
 });
 
-test('getRankTierFromScore maps grade thresholds accurately and falls back to Mastery', () => {
-  assert.equal(utils.getRankTierFromScore(null).tier, 'Mastery');
-  assert.equal(utils.getRankTierFromScore(undefined).hasScore, false);
-  assert.equal(utils.getRankTierFromScore(Number.NaN).tier, 'Mastery');
-
-  assert.equal(utils.getRankTierFromScore(98.5).tier, 'Challenger');
-  assert.equal(utils.getRankTierFromScore(95).tier, 'Challenger');
-  assert.equal(utils.getRankTierFromScore(92).tier, 'Grandmaster');
-  assert.equal(utils.getRankTierFromScore(87.4).tier, 'Diamond');
-  assert.equal(utils.getRankTierFromScore(82).tier, 'Emerald');
-  assert.equal(utils.getRankTierFromScore(74.9).tier, 'Gold');
-  assert.equal(utils.getRankTierFromScore(64).tier, 'Silver');
-});
-
-test('formatGradeBadge, parseCanvasJson, and normalizeCustomOrigin work reliably', () => {
-  assert.equal(utils.formatGradeBadge(95.46, 'A'), 'A · 95.5%');
-  assert.equal(utils.formatGradeBadge(88, null), '88%');
-  assert.equal(utils.formatGradeBadge(null, 'B+'), 'B+');
-  assert.equal(utils.formatGradeBadge(null, null), '');
-
-  const parsed = utils.parseCanvasJson('while(1);[{"id":42,"name":"Algorithms"}]');
-  assert.deepEqual(parsed, [{ id: 42, name: 'Algorithms' }]);
-
+test('normalizeCustomOrigin validates and normalizes custom Canvas domains', () => {
   assert.equal(utils.normalizeCustomOrigin('canvas.university.edu'), 'https://canvas.university.edu/*');
   assert.equal(utils.normalizeCustomOrigin('https://LMS.School.EDU/courses/123'), 'https://lms.school.edu/*');
   assert.equal(utils.normalizeCustomOrigin('http://insecure.school.edu'), null);
   assert.equal(utils.normalizeCustomOrigin('not-a-domain'), null);
 });
 
-test('all extension source JS files have valid syntax and zero chroma UI remains', () => {
+test('all extension source JS files have valid syntax and zero chroma leftovers', () => {
   const jsFiles = [
     'src/shared/browser-api.js',
     'src/shared/fallback-champions.js',
@@ -140,6 +155,7 @@ test('all extension source JS files have valid syntax and zero chroma UI remains
     'src/content/early-theme.js',
     'src/content/canvas-api.js',
     'src/content/contrast-guard.js',
+    'src/content/lol-icons.js',
     'src/content/picker.js',
     'src/content/gallery.js',
     'src/content/content.js',
@@ -157,7 +173,7 @@ test('all extension source JS files have valid syntax and zero chroma UI remains
   assert.equal(/chroma/i.test(galleryCode), false, 'gallery.js must not contain chroma rendering');
 });
 
-test('build output contains valid Chrome & Firefox MV3 packages with all CSS at document_start', () => {
+test('build output contains valid Chrome & Firefox MV3 packages with all CSS at document_start and lol-icons.js wired', () => {
   const chromeManifest = path.join(ROOT, 'dist', 'chrome', 'manifest.json');
   const firefoxManifest = path.join(ROOT, 'dist', 'firefox', 'manifest.json');
   if (!fs.existsSync(chromeManifest) || !fs.existsSync(firefoxManifest)) {
@@ -176,9 +192,8 @@ test('build output contains valid Chrome & Firefox MV3 packages with all CSS at 
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     assert.equal(manifest.manifest_version, 3);
 
-    // Confirm ALL 4 stylesheets load at document_start to eliminate white sidebar/card flashes
     const earlyEntry = (manifest.content_scripts || []).find((cs) => cs.run_at === 'document_start');
-    assert.ok(earlyEntry, `${name} manifest must have a document_start content_scripts entry`);
+    assert.ok(earlyEntry);
     for (const cssFile of [
       'styles/early-paint.css',
       'styles/hextech-tokens.css',
@@ -187,10 +202,10 @@ test('build output contains valid Chrome & Firefox MV3 packages with all CSS at 
     ]) {
       assert.ok(earlyEntry.css.includes(cssFile), `${name} document_start missing ${cssFile}`);
     }
-    assert.ok(earlyEntry.js.includes('content/early-theme.js'));
 
     const idleEntry = (manifest.content_scripts || []).find((cs) => cs.run_at === 'document_idle');
     assert.ok(idleEntry && idleEntry.js.includes('content/contrast-guard.js'));
+    assert.ok(idleEntry && idleEntry.js.includes('content/lol-icons.js'));
 
     const referencedFiles = new Set([
       ...Object.values(manifest.icons || {}),

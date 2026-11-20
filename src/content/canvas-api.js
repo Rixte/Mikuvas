@@ -4,10 +4,6 @@
   const root = (globalThis.HextechCanvas = globalThis.HextechCanvas || {});
   const { utils } = root;
 
-  /**
-   * Detect whether the current document is an Instructure Canvas LMS page.
-   * Ensures custom domains never style non-Canvas pages accidentally.
-   */
   function isCanvasPage() {
     if (document.getElementById('application')?.classList.contains('ic-app')) return true;
     if (document.getElementById('DashboardCard_Container')) return true;
@@ -17,9 +13,6 @@
     return false;
   }
 
-  /**
-   * Detect whether the current Canvas page is the Dashboard (Card View).
-   */
   function isDashboardPage() {
     if (document.getElementById('DashboardCard_Container')) return true;
     if (document.querySelector('.ic-DashboardCard')) return true;
@@ -28,8 +21,7 @@
   }
 
   /**
-   * Fetch the signed-in user's active course scores from Canvas's same-origin REST API.
-   * Returns a Map<string, { score: number|null, grade: string|null }>.
+   * Read-only same-origin fetch of active student course scores for Champion Mastery badges.
    * Silently returns an empty Map if unavailable or restricted.
    */
   async function fetchCourseGrades() {
@@ -81,7 +73,7 @@
         }
       }
     } catch {
-      // Silently degrade when grades API is unavailable (e.g., local fixtures or restricted roles)
+      // Silently degrade when grades API is unavailable
     }
 
     return gradesMap;

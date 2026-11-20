@@ -7,6 +7,8 @@
   const elStatusDesc = document.getElementById('status-desc');
   const elSubpages = document.getElementById('toggle-subpages');
   const elMastery = document.getElementById('toggle-mastery');
+  const elCursor = document.getElementById('toggle-cursor');
+  const elIcons = document.getElementById('toggle-icons');
   const elPatchBadge = document.getElementById('patch-badge');
   const elCardSizeGroup = document.getElementById('card-size-group');
   const elSavedPresetControls = document.getElementById('saved-preset-controls');
@@ -48,11 +50,15 @@
       ? 'Active on Canvas tabs'
       : 'Paused — showing vanilla Canvas';
     elSubpages.checked = Boolean(settings.themeSubpages);
-    elMastery.checked = Boolean(settings.showMasteryBadges);
+    elMastery.checked = Boolean(settings.showMasteryGrades);
+    elCursor.checked = Boolean(settings.lolCursor);
+    elIcons.checked = Boolean(settings.lolIcons);
 
     const disableSub = !settings.enabled;
     elSubpages.disabled = disableSub;
     elMastery.disabled = disableSub;
+    elCursor.disabled = disableSub;
+    elIcons.disabled = disableSub;
 
     const currentSize = utils.CARD_SIZES.includes(settings.cardSize) ? settings.cardSize : 'canvas';
     for (const btn of elCardSizeGroup.querySelectorAll('.seg-btn')) {
@@ -249,7 +255,9 @@
   // Event bindings
   elEnabled.addEventListener('change', () => saveSettings({ enabled: elEnabled.checked }));
   elSubpages.addEventListener('change', () => saveSettings({ themeSubpages: elSubpages.checked }));
-  elMastery.addEventListener('change', () => saveSettings({ showMasteryBadges: elMastery.checked }));
+  elMastery.addEventListener('change', () => saveSettings({ showMasteryGrades: elMastery.checked }));
+  elCursor.addEventListener('change', () => saveSettings({ lolCursor: elCursor.checked }));
+  elIcons.addEventListener('change', () => saveSettings({ lolIcons: elIcons.checked }));
 
   for (const btn of elCardSizeGroup.querySelectorAll('.seg-btn')) {
     btn.addEventListener('click', () => saveSettings({ cardSize: btn.dataset.size }));

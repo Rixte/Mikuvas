@@ -89,6 +89,38 @@ html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header_
   font-weight: 500 !important;
 }
 
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+/* Refined Hextech unread badges on Global Nav (never garish neon blue; hide empty dots) */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header .menu-item__badge:empty,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header .ic-unread-badge:empty {
+  display: none !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header .menu-item__badge,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header .ic-unread-badge {
+  position: absolute !important;
+  top: 5px !important;
+  right: 12px !important;
+  left: auto !important;
+  transform: none !important;
+  min-width: 16px !important;
+  height: 16px !important;
+  line-height: 13px !important;
+  padding: 0 4px !important;
+  border-radius: 999px !important;
+  background-color: #c83e48 !important;
+  border: 1.5px solid var(--lol-bg-client) !important;
+  color: #ffffff !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  box-sizing: border-box !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+}
+
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link .menu-item-icon-container,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link .menu-item-icon-container svg,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link .ic-icon-svg,

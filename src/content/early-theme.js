@@ -1,9 +1,4 @@
-/* Hextech Canvas — Synchronous Early Theme & Cached Artwork Bootstrap (document_start)
- * 1) Sets root theme attributes synchronously before first paint (zero white flash).
- * 2) Attaches a lightweight MutationObserver on documentElement using cached
- *    courseId -> artwork URLs so champion portraits paint the exact instant React
- *    mounts .ic-DashboardCard nodes (no white photo flash).
- */
+/* Hextech Canvas — Synchronous Early Theme & Cached Artwork Bootstrap (document_start) */
 (() => {
   'use strict';
 
@@ -18,7 +13,7 @@
     if (rawState) {
       state = JSON.parse(rawState);
     } else if (/\.instructure\.com$/i.test(window.location.hostname)) {
-      state = { enabled: true, themeSubpages: true, cardSize: 'canvas' };
+      state = { enabled: true, themeSubpages: true, lolCursor: true, cardSize: 'canvas' };
     }
 
     const rawArt = window.localStorage.getItem(ART_KEY);
@@ -36,6 +31,9 @@
   html.dataset.lolCardSize = state.cardSize || 'canvas';
   if (state.themeSubpages !== false) {
     html.dataset.lolSubpages = 'active';
+  }
+  if (state.lolCursor !== false) {
+    html.dataset.lolCursor = 'active';
   }
 
   if (!artCache || typeof artCache !== 'object') return;

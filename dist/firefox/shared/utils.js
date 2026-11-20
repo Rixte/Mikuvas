@@ -6,7 +6,9 @@
   const DEFAULT_SETTINGS = {
     enabled: true,
     themeSubpages: true,
-    showMasteryBadges: true,
+    showMasteryGrades: true,
+    lolCursor: true,
+    lolIcons: true,
     cardSize: 'canvas', // 'compact' | 'canvas' (native 262x262) | 'portrait'
     shuffleSeed: 0
   };
@@ -50,79 +52,78 @@
   }
 
   /**
-   * Maps a numeric Canvas course percentage grade to a League of Legends
-   * Ranked / Mastery tier aesthetic. Returns a classic Mastery Crest when no
-   * numeric score is available.
+   * Maps a numeric Canvas course percentage grade to an authentic League of Legends
+   * Champion Mastery level (M7 down to M2) with its iconic crystal gem color.
+   * Returns null when no numeric score is available.
    */
-  function getRankTierFromScore(score) {
+  function getMasteryTierFromScore(score) {
     if (typeof score !== 'number' || Number.isNaN(score) || !Number.isFinite(score)) {
-      return {
-        tier: 'Mastery',
-        shortLabel: 'M7',
-        color: '#C89B3C',
-        accent: '#F5EFE2',
-        glow: 'rgba(200, 155, 60, 0.38)',
-        hasScore: false
-      };
+      return null;
     }
 
     if (score >= 95) {
       return {
-        tier: 'Challenger',
-        shortLabel: 'CHALL',
-        color: '#F4C874',
-        accent: '#5BF2E5',
-        glow: 'rgba(20, 217, 202, 0.45)',
-        hasScore: true
+        level: 7,
+        label: 'M7',
+        name: 'Mastery 7',
+        gemColor: '#1CE8DC',
+        wingColor: '#F3D27A',
+        borderColor: 'rgba(28, 232, 220, 0.72)',
+        glow: 'rgba(28, 232, 220, 0.35)'
       };
     }
     if (score >= 90) {
       return {
-        tier: 'Grandmaster',
-        shortLabel: 'GM',
-        color: '#EB5E67',
-        accent: '#FFE3B0',
-        glow: 'rgba(229, 69, 80, 0.42)',
-        hasScore: true
+        level: 6,
+        label: 'M6',
+        name: 'Mastery 6',
+        gemColor: '#C96BFF',
+        wingColor: '#ECC468',
+        borderColor: 'rgba(201, 107, 255, 0.72)',
+        glow: 'rgba(201, 107, 255, 0.34)'
       };
     }
     if (score >= 85) {
       return {
-        tier: 'Diamond',
-        shortLabel: 'DIA',
-        color: '#6B96F5',
-        accent: '#C4E4FF',
-        glow: 'rgba(107, 150, 245, 0.42)',
-        hasScore: true
+        level: 5,
+        label: 'M5',
+        name: 'Mastery 5',
+        gemColor: '#F05464',
+        wingColor: '#E3B85C',
+        borderColor: 'rgba(240, 84, 100, 0.72)',
+        glow: 'rgba(240, 84, 100, 0.32)'
       };
     }
     if (score >= 80) {
       return {
-        tier: 'Emerald',
-        shortLabel: 'EMER',
-        color: '#1BD49B',
-        accent: '#C6FFE9',
-        glow: 'rgba(27, 212, 155, 0.4)',
-        hasScore: true
+        level: 4,
+        label: 'M4',
+        name: 'Mastery 4',
+        gemColor: '#F2C14E',
+        wingColor: '#D6A849',
+        borderColor: 'rgba(242, 193, 78, 0.68)',
+        glow: 'rgba(242, 193, 78, 0.28)'
       };
     }
     if (score >= 70) {
       return {
-        tier: 'Gold',
-        shortLabel: 'GOLD',
-        color: '#E0B454',
-        accent: '#FAF6EC',
-        glow: 'rgba(224, 180, 84, 0.4)',
-        hasScore: true
+        level: 3,
+        label: 'M3',
+        name: 'Mastery 3',
+        gemColor: '#D68B49',
+        wingColor: '#C49A52',
+        borderColor: 'rgba(214, 139, 73, 0.65)',
+        glow: 'rgba(214, 139, 73, 0.25)'
       };
     }
     return {
-      tier: 'Silver',
-      shortLabel: 'SILV',
-      color: '#A5BACB',
-      accent: '#EBF3FA',
-      glow: 'rgba(165, 186, 203, 0.35)',
-      hasScore: true
+      level: 2,
+      label: 'M2',
+      name: 'Mastery 2',
+      gemColor: '#A7BACD',
+      wingColor: '#B5C4D4',
+      borderColor: 'rgba(167, 186, 205, 0.58)',
+      glow: 'rgba(167, 186, 205, 0.22)'
     };
   }
 
@@ -211,7 +212,7 @@
     ROLE_LIST,
     hashString,
     assignDefaultChampion,
-    getRankTierFromScore,
+    getMasteryTierFromScore,
     formatGradeBadge,
     parseCanvasJson,
     normalizeCustomOrigin,
