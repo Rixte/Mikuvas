@@ -34,9 +34,19 @@
         </label>
       </section>
 
-      <!-- Feature Toggles -->
+      <!-- Card Size -->
       <section class="panel">
-        <h2 class="section-heading">Gallery &amp; Theme Options</h2>
+        <h2 class="section-heading">Card Size</h2>
+        <div class="segmented-control" id="card-size-group" role="group" aria-label="Course card size">
+          <button type="button" class="seg-btn" data-size="compact">Compact</button>
+          <button type="button" class="seg-btn" data-size="canvas">Canvas Default</button>
+          <button type="button" class="seg-btn" data-size="portrait">Tall Portrait</button>
+        </div>
+      </section>
+
+      <!-- Display Options -->
+      <section class="panel">
+        <h2 class="section-heading">Display</h2>
 
         <label class="switch-row" for="toggle-subpages">
           <div class="switch-copy">
@@ -51,32 +61,43 @@
 
         <label class="switch-row" for="toggle-mastery">
           <div class="switch-copy">
-            <span class="switch-title">Mastery &amp; Grade Rank Badges</span>
-            <span class="switch-desc">Match card borders &amp; crests to course grades</span>
+            <span class="switch-title">Grade Mastery Badges</span>
+            <span class="switch-desc">Show rank tier badge when course grade is available</span>
           </div>
           <span class="hex-switch">
             <input type="checkbox" id="toggle-mastery" />
             <span class="hex-slider"></span>
           </span>
         </label>
+      </section>
 
-        <label class="switch-row" for="toggle-filterbar">
-          <div class="switch-copy">
-            <span class="switch-title">Champion Filter &amp; Search Bar</span>
-            <span class="switch-desc">Search courses, champions, roles &amp; terms</span>
-          </div>
-          <span class="hex-switch">
-            <input type="checkbox" id="toggle-filterbar" />
-            <span class="hex-slider"></span>
-          </span>
-        </label>
+      <!-- Saved Champion Presets -->
+      <section class="panel">
+        <h2 class="section-heading">Saved Champion Presets</h2>
+        <div id="saved-preset-controls" class="preset-row hidden">
+          <select id="preset-select" class="domain-input preset-select" aria-label="Select saved preset"></select>
+          <button type="button" id="btn-apply-preset" class="btn-gold">Load</button>
+          <button type="button" id="btn-delete-preset" class="btn-icon-danger" title="Delete preset" aria-label="Delete selected preset">×</button>
+        </div>
+        <form id="save-preset-form" class="domain-form">
+          <input
+            type="text"
+            id="preset-name-input"
+            class="domain-input"
+            placeholder="Save current champions as preset..."
+            maxlength="32"
+            autocomplete="off"
+            aria-label="New preset name"
+          />
+          <button type="submit" class="btn-cyan-sm">Save</button>
+        </form>
       </section>
 
       <!-- Custom University Canvas Domains -->
       <section class="panel">
         <h2 class="section-heading">Custom Canvas Domains</h2>
         <p class="helper-text">
-          <code>*.instructure.com</code> is enabled automatically. Add custom university URLs below (e.g. <code>canvas.school.edu</code>).
+          <code>*.instructure.com</code> works automatically. Add custom school URLs below (e.g. <code>canvas.school.edu</code>).
         </p>
 
         <button type="button" id="btn-enable-current" class="btn-cyan hidden">
@@ -103,8 +124,9 @@
     </main>
 
     <footer class="popup-footer">
-      <button type="button" id="btn-refresh-roster" class="btn-ghost">Refresh Roster</button>
-      <button type="button" id="btn-reset-mappings" class="btn-ghost btn-danger-hover">Reset Champions</button>
+      <button type="button" id="btn-shuffle" class="btn-ghost" title="Shuffle auto-assigned champions">Shuffle</button>
+      <button type="button" id="btn-refresh-roster" class="btn-ghost" title="Check Riot Data Dragon for latest patch">Refresh</button>
+      <button type="button" id="btn-reset-mappings" class="btn-ghost btn-danger-hover" title="Reset all custom champion picks">Reset</button>
     </footer>
   </div>
 

@@ -1,0 +1,47 @@
+/* Hextech Canvas — Zero-White-Flash Early Paint (injected at document_start)
+ * Covers root shell, global nav rail, sidebars, dashboard skeleton placeholders,
+ * and card hero areas before the browser paints its first frame.
+ */
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"],
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] body,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #application,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #wrapper,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #main,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #content-wrapper,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #content,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #left-side,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side-wrapper,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side {
+  background-color: #050c15 !important;
+  color: #f4f6f9 !important;
+  color-scheme: dark;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #header,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header {
+  background-color: #08121f !important;
+  color: #e8e3d8 !important;
+}
+
+html[data-lol-canvas-theme="active"] #dashboard_header_container,
+html[data-lol-canvas-theme="active"] .ic-Dashboard-header__layout {
+  background-color: #050c15 !important;
+  color: #f4f6f9 !important;
+}
+
+/* Darken Dashboard cards and Canvas's white SVG skeleton loaders immediately */
+html[data-lol-canvas-theme="active"] .ic-DashboardCard,
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header_hero,
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-hero {
+  background-color: #0d1828 !important;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__placeholder-svg,
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__placeholder-svg rect {
+  background-color: #0d1828 !important;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__placeholder-svg .ic-DashboardCard__placeholder-animates > * {
+  fill: #132236 !important;
+}

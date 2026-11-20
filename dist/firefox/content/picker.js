@@ -19,13 +19,14 @@
   }
 
   /**
-   * Opens the League Client Champion & Skin Picker modal for a specific course.
+   * Opens the Champion & Skin Picker modal for a specific Canvas course.
    */
   function openPicker({
     courseId,
     courseTitle,
     champions,
     version,
+    cardSize = 'canvas',
     currentChampId,
     currentSkinNum = 0,
     hasManualOverride = false,
@@ -36,15 +37,23 @@
 
     const champList = Array.isArray(champions) ? champions : [];
     const initialChamp =
-      champList.find((c) => c.id === currentChampId) || champList[0] || { id: 'Ahri', name: 'Ahri', title: 'the Nine-Tailed Fox', tags: ['Mage'] };
+      champList.find((c) => c.id === currentChampId) ||
+      champList[0] || { id: 'Ahri', key: '103', name: 'Ahri', title: 'the Nine-Tailed Fox', tags: ['Mage'] };
 
     let selectedChamp = initialChamp;
-    let selectedSkinNum = Number(currentSkinNum) || 0;
+    let availableSkins = [];
+    let selectedSkin = {
+      id: 0,
+      num: Number(currentSkinNum) || 0,
+      name: 'Default',
+      tileUrl: utils.getDefaultTileUrl(initialChamp.key, Number(currentSkinNum) || 0, initialChamp.id),
+      loadScreenUrl: utils.getLoadingArtUrl(initialChamp.id, Number(currentSkinNum) || 0),
+      splashUrl: utils.getSplashArtUrl(initialChamp.id, Number(currentSkinNum) || 0)
+    };
     let searchQuery = '';
     let activeRole = 'All';
     let skinFetchToken = 0;
 
-    // Backdrop root
     const backdrop = document.createElement('div');
     backdrop.id = MODAL_ROOT_ID;
     backdrop.setAttribute('data-lol-canvas', 'picker-modal');
@@ -68,7 +77,7 @@
 
     const eyebrow = document.createElement('div');
     eyebrow.className = 'lol-picker-eyebrow';
-    eyebrow.textContent = 'Champion Select · Course Assignment';
+    eyebrow.textContent = 'Course Artwork · Champion & Skin';
 
     const heading = document.createElement('h2');
     heading.className = 'lol-picker-title';
@@ -85,7 +94,7 @@
 
     header.append(titleWrap, closeBtn);
 
-    // Body (Left: Roster Grid, Right: Preview & Skins)
+    // Body
     const body = document.createElement('div');
     body.className = 'lol-picker-body';
 
@@ -133,7 +142,7 @@
 
     rosterPane.append(controls, grid);
 
-    // Right Preview Pane
+    // Right Preview & Skin Selection Pane
     const previewPane = document.createElement('div');
     previewPane.className = 'lol-picker-preview-pane';
 
@@ -143,9 +152,12 @@
     const previewImg = document.createElement('img');
     previewImg.alt = selectedChamp.name;
     previewImg.addEventListener('error', () => {
-      // Fallback to base skin if a specific skin art fails to load
-      if (selectedSkinNum !== 0) {
-        previewImg.src = utils.getLoadingArtUrl(selectedChamp.id, 0);
+      const splashFallback = utils.getSplashArtUrl(selectedChamp.id, selectedSkin.num);
+      if (previewImg.src !== splashFallback) {
+        previewImg.src = splashFallback;
+      } else {
+        const baseSplash = utils.getSplashArtUrl(selectedChamp.id, 0);
+        if (previewImg.src !== baseSplash) previewImg.src = baseSplash;
       }
     });
 
@@ -193,7 +205,16 @@
     lockInBtn.textContent = 'Lock In';
     lockInBtn.addEventListener('click', () => {
       if (typeof onSave === 'function') {
-        onSave(courseId, { champId: selectedChamp.id, skinNum: selectedSkinNum });
+        onSave(courseId, {
+          champId: selectedChamp.id,
+          champKey: selectedChamp.key || '',
+          skinNum: Number(selectedSkin.num) || 0,
+          skinId: selectedSkin.id ?? null,
+          skinName: selectedSkin.name || 'Default',
+          tileUrl: selectedSkin.tileUrl || utils.getDefaultTileUrl(selectedChamp.key, selectedSkin.num, selectedChamp.id),
+          artUrl: selectedSkin.loadScreenUrl || utils.getLoadingArtUrl(selectedChamp.id, selectedSkin.num),
+          splashUrl: selectedSkin.splashUrl || utils.getSplashArtUrl(selectedChamp.id, selectedSkin.num)
+        });
       }
       closePicker();
     });
@@ -205,14 +226,46 @@
     document.body.appendChild(backdrop);
     document.addEventListener('keydown', handleEscKey);
 
-    function updatePreview() {
-      previewImg.src = utils.getLoadingArtUrl(selectedChamp.id, selectedSkinNum);
-      previewImg.alt = `${selectedChamp.name} portrait`;
-      previewName.textContent = selectedChamp.name;
-      previewTitle.textContent = utils.formatChampionTitle(selectedChamp.title);
+    function getSkinPreviewUrl(skin) {
+      if (cardSize === 'portrait') {
+        return skin.loadScreenUrl || utils.getLoadingArtUrl(selectedChamp.id, skin.num);
+      }
+      return (
+        skin.tileUrl ||
+        utils.getDefaultTileUrl(selectedChamp.key, skin.num, selectedChamp.id) ||
+        skin.splashUrl ||
+        utils.getSplashArtUrl(selectedChamp.id, skin.num)
+      );
     }
 
-    async function loadSkinsForChampion(champId, preserveSkinNum) {
+    function updatePreview() {
+      previewImg.src = getSkinPreviewUrl(selectedSkin);
+      previewImg.alt = `${selectedChamp.name} — ${selectedSkin.name}`;
+      previewName.textContent = selectedChamp.name;
+      previewTitle.textContent =
+        selectedSkin.name && selectedSkin.name !== 'Default'
+          ? selectedSkin.name
+          : utils.formatChampionTitle(selectedChamp.title);
+    }
+
+    function renderSkinChips() {
+      skinList.textContent = '';
+      for (const skin of availableSkins) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `lol-skin-chip${skin.num === selectedSkin.num ? ' selected' : ''}`;
+        chip.textContent = skin.name;
+        chip.title = skin.name;
+        chip.addEventListener('click', () => {
+          selectedSkin = skin;
+          renderSkinChips();
+          updatePreview();
+        });
+        skinList.appendChild(chip);
+      }
+    }
+
+    async function loadSkinsForChampion(champ, preserveSelection) {
       const token = ++skinFetchToken;
       skinList.textContent = '';
       const loadingChip = document.createElement('span');
@@ -220,10 +273,22 @@
       loadingChip.textContent = 'Loading skins...';
       skinList.appendChild(loadingChip);
 
-      let skins = [{ num: 0, name: 'Default' }];
+      let skins = [{
+        id: 0,
+        num: 0,
+        name: 'Default',
+        tileUrl: utils.getDefaultTileUrl(champ.key, 0, champ.id),
+        loadScreenUrl: utils.getLoadingArtUrl(champ.id, 0),
+        splashUrl: utils.getSplashArtUrl(champ.id, 0)
+      }];
+
       try {
         if (api?.runtime?.sendMessage) {
-          const res = await api.runtime.sendMessage({ type: 'GET_CHAMPION_SKINS', champId });
+          const res = await api.runtime.sendMessage({
+            type: 'GET_CHAMPION_SKINS',
+            champId: champ.id,
+            champKey: champ.key || ''
+          });
           if (res?.ok && Array.isArray(res.skins) && res.skins.length > 0) {
             skins = res.skins;
           }
@@ -234,26 +299,15 @@
 
       if (token !== skinFetchToken) return;
 
-      if (!preserveSkinNum || !skins.some((s) => s.num === selectedSkinNum)) {
-        selectedSkinNum = skins[0].num;
-        updatePreview();
+      availableSkins = skins;
+      if (preserveSelection) {
+        selectedSkin = skins.find((s) => Number(s.num) === Number(selectedSkin.num)) || skins[0];
+      } else {
+        selectedSkin = skins[0];
       }
 
-      skinList.textContent = '';
-      for (const skin of skins) {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = `lol-skin-chip${skin.num === selectedSkinNum ? ' selected' : ''}`;
-        chip.textContent = skin.name;
-        chip.addEventListener('click', () => {
-          selectedSkinNum = skin.num;
-          for (const el of skinList.querySelectorAll('.lol-skin-chip')) {
-            el.classList.toggle('selected', el === chip);
-          }
-          updatePreview();
-        });
-        skinList.appendChild(chip);
-      }
+      renderSkinChips();
+      updatePreview();
     }
 
     function renderGrid() {
@@ -274,8 +328,8 @@
         empty.style.gridColumn = '1 / -1';
         empty.style.padding = '24px 8px';
         empty.style.textAlign = 'center';
-        empty.style.color = '#9a9890';
-        empty.textContent = 'No champions match your filter.';
+        empty.style.color = '#9eb0c4';
+        empty.textContent = 'No champions match your search.';
         grid.appendChild(empty);
         return;
       }
@@ -299,12 +353,19 @@
         tile.append(img, nameEl);
         tile.addEventListener('click', () => {
           selectedChamp = champ;
-          selectedSkinNum = 0;
+          selectedSkin = {
+            id: 0,
+            num: 0,
+            name: 'Default',
+            tileUrl: utils.getDefaultTileUrl(champ.key, 0, champ.id),
+            loadScreenUrl: utils.getLoadingArtUrl(champ.id, 0),
+            splashUrl: utils.getSplashArtUrl(champ.id, 0)
+          };
           for (const el of grid.querySelectorAll('.lol-champ-tile')) {
             el.classList.toggle('selected', el === tile);
           }
           updatePreview();
-          loadSkinsForChampion(champ.id, false);
+          loadSkinsForChampion(champ, false);
         });
 
         frag.appendChild(tile);
@@ -319,7 +380,7 @@
 
     updatePreview();
     renderGrid();
-    loadSkinsForChampion(selectedChamp.id, true);
+    loadSkinsForChampion(selectedChamp, true);
     searchInput.focus();
   }
 

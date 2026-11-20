@@ -1,44 +1,97 @@
-/* Hextech Canvas — League of Legends Client Design Tokens */
+/* Hextech Canvas — Refined Hextech Design Tokens & Card Size Scales */
 
 html[data-lol-canvas-theme="active"],
 #lol-canvas-picker-root {
-  --lol-bg-void: #010a13;
-  --lol-bg-client: #06101c;
-  --lol-bg-surface: #0a1626;
-  --lol-bg-elevated: #0f2136;
-  --lol-bg-hover: #142a44;
-  --lol-bg-glass: rgba(4, 13, 24, 0.9);
+  /* Core Hextech Palette (matched to early-paint.css #050c15 for zero load flash) */
+  --lol-bg-void: #050c15;
+  --lol-bg-client: #08121f;
+  --lol-bg-surface: #0d1828;
+  --lol-bg-elevated: #132236;
+  --lol-bg-hover: #1a2d46;
+  --lol-bg-glass: rgba(5, 12, 21, 0.78);
 
-  --lol-gold-bright: #f0e6d2;
-  --lol-gold-primary: #c89b3c;
-  --lol-gold-mid: #a37b2d;
-  --lol-gold-dark: #785a28;
-  --lol-gold-border: rgba(200, 155, 60, 0.38);
-  --lol-gold-border-strong: rgba(200, 155, 60, 0.78);
+  --lol-border-subtle: rgba(255, 255, 255, 0.08);
+  --lol-border-medium: rgba(255, 255, 255, 0.15);
+  --lol-gold-bright: #f5efe2;
+  --lol-gold-primary: #d4aa52;
+  --lol-gold-mid: #b28939;
+  --lol-gold-dark: #6f5525;
+  --lol-gold-border: rgba(200, 155, 60, 0.28);
+  --lol-gold-border-strong: rgba(212, 170, 82, 0.62);
 
-  --lol-cyan: #0ac8b9;
-  --lol-cyan-bright: #00e5d4;
-  --lol-cyan-soft: rgba(10, 200, 185, 0.18);
-  --lol-cyan-border: rgba(10, 200, 185, 0.55);
+  --lol-cyan: #14d9ca;
+  --lol-cyan-bright: #5ff2e6;
+  --lol-cyan-soft: rgba(20, 217, 202, 0.16);
+  --lol-cyan-border: rgba(20, 217, 202, 0.55);
 
-  --lol-text-primary: #f0e6d2;
-  --lol-text-secondary: #cdbe91;
-  --lol-text-muted: #9a9890;
-  --lol-danger: #e05252;
+  /* High-Contrast Natural Text Tokens (WCAG AA+) */
+  --lol-text-primary: #f4f6f9;
+  --lol-text-secondary: #cfd8e3;
+  --lol-text-muted: #9eb0c4;
+  --lol-nav-icon: #e2cc97;
+  --lol-link: #6ce8dd;
+  --lol-danger: #f06060;
 
-  --lol-font-display: 'Cinzel', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
-  --lol-font-ui: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  /* Unified Natural Typography (matches Canvas's clean academic readability) */
+  --lol-font-sans: 'Lato', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
-  --lol-shadow-card: 0 10px 26px rgba(0, 0, 0, 0.65);
+  /* Default Card Size: Exact Native Canvas LMS Footprint (262x262) */
+  --lol-card-w: 262px;
+  --lol-card-h: 262px;
+  --lol-card-header-h: 222px;
+  --lol-card-gap: 20px;
+  --lol-title-size: 18.5px;
+  --lol-subtitle-size: 12.5px;
+  --lol-term-size: 11.5px;
+  --lol-action-h: 40px;
+
+  --lol-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.48);
+  --lol-shadow-card-hover: 0 12px 28px rgba(0, 0, 0, 0.68);
   --lol-shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.85);
+}
+
+/* Optional Compact Size */
+html[data-lol-canvas-theme="active"][data-lol-card-size="compact"] {
+  --lol-card-w: 226px;
+  --lol-card-h: 234px;
+  --lol-card-header-h: 196px;
+  --lol-card-gap: 16px;
+  --lol-title-size: 16.5px;
+  --lol-subtitle-size: 12px;
+  --lol-term-size: 11px;
+  --lol-action-h: 38px;
+}
+
+/* Native Canvas Default (explicit selector) */
+html[data-lol-canvas-theme="active"][data-lol-card-size="canvas"] {
+  --lol-card-w: 262px;
+  --lol-card-h: 262px;
+  --lol-card-header-h: 222px;
+  --lol-card-gap: 20px;
+  --lol-title-size: 18.5px;
+  --lol-subtitle-size: 12.5px;
+  --lol-term-size: 11.5px;
+  --lol-action-h: 40px;
+}
+
+/* Optional Tall Portrait Size */
+html[data-lol-canvas-theme="active"][data-lol-card-size="portrait"] {
+  --lol-card-w: 248px;
+  --lol-card-h: 344px;
+  --lol-card-header-h: 304px;
+  --lol-card-gap: 20px;
+  --lol-title-size: 18px;
+  --lol-subtitle-size: 12.5px;
+  --lol-term-size: 11.5px;
+  --lol-action-h: 40px;
 }
 
 @keyframes lolLockInShimmer {
   0% {
-    box-shadow: 0 0 0 0 rgba(10, 200, 185, 0.85), 0 0 24px rgba(200, 155, 60, 0.9);
+    box-shadow: 0 0 0 0 rgba(20, 217, 202, 0.75), 0 0 22px rgba(212, 170, 82, 0.7);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(10, 200, 185, 0.35), 0 0 36px rgba(240, 230, 210, 0.95);
+    box-shadow: 0 0 0 4px rgba(20, 217, 202, 0.28), 0 0 30px rgba(245, 239, 226, 0.55);
   }
   100% {
     box-shadow: var(--lol-shadow-card);
@@ -48,7 +101,7 @@ html[data-lol-canvas-theme="active"],
 @keyframes lolModalFadeIn {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.98);
+    transform: translateY(8px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -57,8 +110,8 @@ html[data-lol-canvas-theme="active"],
 }
 
 html[data-lol-canvas-theme="active"] ::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
 }
 
 html[data-lol-canvas-theme="active"] ::-webkit-scrollbar-track {
@@ -66,11 +119,10 @@ html[data-lol-canvas-theme="active"] ::-webkit-scrollbar-track {
 }
 
 html[data-lol-canvas-theme="active"] ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--lol-gold-dark), #4a3718);
-  border: 1px solid rgba(200, 155, 60, 0.3);
+  background: #1f334d;
   border-radius: 4px;
 }
 
 html[data-lol-canvas-theme="active"] ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, var(--lol-gold-primary), var(--lol-gold-dark));
+  background: #2f4b6e;
 }

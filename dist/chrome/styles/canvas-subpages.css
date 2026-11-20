@@ -1,11 +1,25 @@
-/* Hextech Canvas — Scoped Full-Canvas Subpage Theme
- * Active ONLY when both master theme and subpage theming are enabled.
- * Preserves Rich Content Editors (TinyMCE), iframes, SpeedGrader, and native UI legibility.
+/* Hextech Canvas — Comprehensive Full-Canvas Multi-Tab Dark Theme
+ * Loaded at document_start so sidebars, nav rails, trays, and all Canvas tabs
+ * render dark from frame 0 with crisp WCAG AA+ contrast everywhere.
+ * Preserves TinyMCE editors, SpeedGrader, and native color swatches.
  */
 
 /* ==========================================================================
-   1. App Shell & Global Backgrounds
+   1. App Shell, Canvas Brand Variables & Base Typography
    ========================================================================== */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] {
+  --ic-brand-font-color-dark: #f4f6f9;
+  --ic-brand-font-color-dark-lightened-15: #cfd8e3;
+  --ic-brand-font-color-dark-lightened-30: #9eb0c4;
+  --ic-link-color: #6ce8dd;
+  --ic-link-color-darkened-10: #5ff2e6;
+  --ic-brand-global-nav-bgd: #08121f;
+  --ic-brand-global-nav-ic-icon-svg-fill: #e2cc97;
+  --ic-brand-global-nav-ic-icon-svg-fill--active: #d4aa52;
+  --ic-brand-global-nav-menu-item__text-color: #e8e3d8;
+  --ic-brand-global-nav-menu-item__text-color--active: #ffffff;
+}
+
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"],
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] body,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #application,
@@ -17,218 +31,598 @@ html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #content {
   color: var(--lol-text-primary) !important;
 }
 
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #application {
-  background-image:
-    radial-gradient(ellipse at 20% 0%, rgba(10, 200, 185, 0.06) 0%, transparent 45%),
-    radial-gradient(ellipse at 85% 15%, rgba(200, 155, 60, 0.07) 0%, transparent 50%) !important;
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] a:not(.Button):not(.btn):not(.ic-DashboardCard__link):not(.ic-app-header__menu-list-link),
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .fake-link {
+  color: var(--lol-link) !important;
 }
 
-/* Links & Typography */
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] a:not(.Button):not(.btn):not(.ic-DashboardCard__link) {
-  color: #63dcd2;
-}
-
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] a:not(.Button):not(.btn):not(.ic-DashboardCard__link):hover {
-  color: var(--lol-gold-bright);
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] a:not(.Button):not(.btn):not(.ic-DashboardCard__link):not(.ic-app-header__menu-list-link):hover,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .fake-link:hover {
+  color: #ffffff !important;
 }
 
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] h1,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] h2,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] h3,
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] h4 {
-  color: var(--lol-gold-bright);
-}
-
-/* ==========================================================================
-   2. Global Left Navigation Bar (#header / .ic-app-header)
-   ========================================================================== */
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #header,
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header {
-  background: linear-gradient(180deg, #071220 0%, #010a13 100%) !important;
-  border-right: 1px solid var(--lol-gold-border) !important;
-}
-
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__logomark-container {
-  background: rgba(200, 155, 60, 0.08) !important;
-  border-bottom: 1px solid var(--lol-gold-border) !important;
-}
-
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link {
-  color: var(--lol-text-secondary) !important;
-}
-
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link:hover {
-  background: rgba(200, 155, 60, 0.14) !important;
-  color: var(--lol-gold-bright) !important;
-}
-
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-item--active .ic-app-header__menu-list-link {
-  background: linear-gradient(90deg, rgba(200, 155, 60, 0.25), rgba(10, 22, 38, 0.95)) !important;
-  color: var(--lol-gold-bright) !important;
-  box-shadow: inset 3px 0 0 var(--lol-gold-primary) !important;
-}
-
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-item--active .menu-item-icon-container svg,
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-item--active .menu-item__text {
-  color: var(--lol-gold-bright) !important;
-  fill: var(--lol-gold-primary) !important;
-}
-
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .navigation-tray-container {
-  background: var(--lol-bg-surface) !important;
-  border-right: 1px solid var(--lol-gold-border) !important;
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] h4,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] h5,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] h6,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] legend {
   color: var(--lol-text-primary) !important;
 }
 
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] p,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] li,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] label,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] dt,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] dd {
+  color: var(--lol-text-primary);
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .muted,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] small,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .profile_table .data_description,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .student_assignment .context,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-item-row__meta-content-timestamp p {
+  color: var(--lol-text-muted) !important;
+}
+
 /* ==========================================================================
-   3. Dashboard Right Sidebar (To Do, Coming Up, Recent Feedback)
+   2. Global Left Navigation Rail & Slide-Out Trays (#header / #nav-tray-portal)
+   ========================================================================== */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #header,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header {
+  background-color: var(--lol-bg-client) !important;
+  border-right: 1px solid var(--lol-border-subtle) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__logomark-container {
+  background-color: transparent !important;
+  border-bottom: 1px solid var(--lol-border-subtle) !important;
+  color: var(--lol-gold-bright) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link .menu-item__text {
+  color: #e8e3d8 !important;
+  opacity: 1 !important;
+  font-weight: 500 !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link .menu-item-icon-container,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link .menu-item-icon-container svg,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link .ic-icon-svg,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link i {
+  color: var(--lol-nav-icon) !important;
+  fill: var(--lol-nav-icon) !important;
+  opacity: 1 !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link:hover {
+  background-color: var(--lol-bg-elevated) !important;
+  color: #ffffff !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link:hover .menu-item__text,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link:hover .menu-item-icon-container svg,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-link:hover .ic-icon-svg {
+  color: #ffffff !important;
+  fill: var(--lol-gold-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-item--active .ic-app-header__menu-list-link {
+  background-color: var(--lol-bg-elevated) !important;
+  color: #ffffff !important;
+  box-shadow: inset 3px 0 0 var(--lol-gold-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-item--active .menu-item__text {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-item--active .menu-item-icon-container svg,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-header__menu-list-item--active .ic-icon-svg {
+  color: var(--lol-gold-primary) !important;
+  fill: var(--lol-gold-primary) !important;
+}
+
+/* Slide-Out Navigation Trays (Courses, Account, Groups, History, Help) */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #nav-tray-portal > span > span,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .navigation-tray-container,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .tray-with-space-for-global-nav {
+  background-color: var(--lol-bg-surface) !important;
+  border-color: var(--lol-border-subtle) !important;
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #nav-tray-portal div,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #nav-tray-portal span,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #nav-tray-portal li,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .navigation-tray-container div {
+  color: var(--lol-text-secondary);
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #nav-tray-portal h2,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #nav-tray-portal h3 {
+  color: #ffffff !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #nav-tray-portal a {
+  color: var(--lol-link) !important;
+}
+
+/* ==========================================================================
+   3. Dashboard Right Sidebar & Planner / List View
    ========================================================================== */
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side-wrapper,
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side {
-  background: rgba(6, 16, 28, 0.85) !important;
-  border-left: 1px solid var(--lol-gold-border) !important;
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right_side .content_box {
+  background-color: var(--lol-bg-void) !important;
+  border-left: 1px solid var(--lol-border-subtle) !important;
   color: var(--lol-text-primary) !important;
 }
 
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side h2,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .h2 {
-  font-family: var(--lol-font-display) !important;
-  font-size: 14px !important;
-  letter-spacing: 0.08em !important;
-  text-transform: uppercase !important;
-  color: var(--lol-gold-primary) !important;
-  border-bottom: 1px solid var(--lol-gold-border) !important;
-  padding-bottom: 6px !important;
+  font-family: var(--lol-font-sans) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: var(--lol-gold-bright) !important;
+  border-bottom: 1px solid var(--lol-border-subtle) !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 10px !important;
 }
 
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .events_list .todo-list-item,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .ToDoSidebarItem,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .coming_up li,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .recent_feedback li {
-  background: rgba(10, 22, 38, 0.72) !important;
-  border: 1px solid rgba(120, 90, 40, 0.35) !important;
-  border-radius: 3px !important;
-  padding: 8px 10px !important;
+  background-color: var(--lol-bg-surface) !important;
+  border: 1px solid var(--lol-border-subtle) !important;
+  border-radius: 6px !important;
+  padding: 10px 12px !important;
   margin-bottom: 8px !important;
+  color: var(--lol-text-primary) !important;
+  line-height: 1.45 !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .ToDoSidebarItem__Info,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .ToDoSidebarItem__Info li,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .ToDoSidebarItem span,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .ToDoSidebarItem p,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .todo-details,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .event-details-timestring,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .right-side-list li p,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .right-side-list li em {
+  color: var(--lol-text-secondary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .events_list .event-details::after,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .events_list .todo-details::after,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .to-do-list .event-details::after,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #right-side .to-do-list .todo-details::after {
+  display: none !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ToDoSidebarItem svg,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ToDoSidebarItem__Icon {
+  fill: var(--lol-text-secondary) !important;
+  color: var(--lol-text-secondary) !important;
+}
+
+/* Dashboard List View / Planner */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .PlannerHeader-styles__root,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .Day-styles__root,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .EmptyDays-styles__root,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .Grouping-styles__title,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .Grouping-styles__title::after,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .PlannerItem-styles__root,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .CompletedItemsFacade-styles__root {
+  background-color: var(--lol-bg-void) !important;
+  border-color: var(--lol-border-subtle) !important;
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .PlannerItem-styles__due,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .PlannerItem-styles__score,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .PlannerItem-styles__type > span {
+  color: var(--lol-text-secondary) !important;
 }
 
 /* ==========================================================================
-   4. Course Interior: Breadcrumbs, Course Nav, Modules, Assignments, Grades
+   4. Calendar Tab (/calendar)
    ========================================================================== */
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-nav-toggle-and-crumbs {
-  background: rgba(6, 16, 28, 0.92) !important;
-  border-bottom: 1px solid var(--lol-gold-border) !important;
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #calendar-app .fc-month-view .fc-body,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #calendar-app .fc-agendaWeek-view .fc-body,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #calendar-drag-and-drop-container .fc-month-view .fc-body,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #calendar-drag-and-drop-container .fc-agendaWeek-view .fc-body,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #minical,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #context-list-holder,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #calendar-list-holder,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #other-calendars-list-holder,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #undated-events,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .agenda-wrapper,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .event-details {
+  background-color: var(--lol-bg-surface) !important;
+  color: var(--lol-text-primary) !important;
+  border-color: var(--lol-border-subtle) !important;
 }
 
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #breadcrumbs {
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #calendar-app .fc-widget-header,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #calendar-drag-and-drop-container .fc-widget-header,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #calendar-app .fc-axis,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #minical .fc-widget-content,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .fc-unthemed td,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .fc-unthemed th,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .fc-unthemed .fc-row,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .fc-unthemed tbody,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .fc-unthemed thead {
+  border-color: var(--lol-border-subtle) !important;
+  color: var(--lol-text-secondary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #calendar-app .fc-month-view .fc-today,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #calendar-drag-and-drop-container .fc-month-view .fc-today,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .agenda-day.agenda-today,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .mini_calendar .day.today {
+  background-color: var(--lol-bg-elevated) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #calendar-app .fc-event,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #calendar-drag-and-drop-container .fc-event,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #undated-events .event {
+  background-color: var(--lol-bg-elevated) !important;
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #minical .fc-other-month,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .mini_calendar .day.other_month {
+  color: var(--lol-text-muted) !important;
+}
+
+/* ==========================================================================
+   5. Inbox / Conversations Tab (/conversations)
+   ========================================================================== */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .conversations .panel,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .message-list .messages > li,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .message-detail .message-header,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .message-detail .message-content > li,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .communication_message,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ac-result-container {
+  background-color: var(--lol-bg-surface) !important;
+  border-color: var(--lol-border-subtle) !important;
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .message-list .messages > li:hover,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .message-list .messages > li.active {
+  background-color: var(--lol-bg-elevated) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .message-list .author,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .message-list .subject,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .communication_message .header_title .title {
+  color: #ffffff !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .message-list .summary,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .message-detail .date,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .message-detail .user-info .context,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .message-detail .no-messages {
+  color: var(--lol-text-secondary) !important;
+}
+
+/* ==========================================================================
+   6. Course Interior: Breadcrumbs, Course Nav, Modules, Assignments, Quizzes,
+      Discussions v1/v2, Announcements, Syllabus, Pages, Grades, Files, Outcomes
+   ========================================================================== */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-app-nav-toggle-and-crumbs,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .header-bar,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .toolbarView .headerBar,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .module-sequence-footer .module-sequence-footer-content {
+  background-color: var(--lol-bg-void) !important;
+  border-color: var(--lol-border-subtle) !important;
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #breadcrumbs,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #breadcrumbs span {
   background: transparent !important;
+  color: var(--lol-text-primary) !important;
 }
 
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #breadcrumbs li + li::before {
-  color: var(--lol-gold-dark) !important;
+  color: var(--lol-text-muted) !important;
 }
 
 /* Course Left Navigation */
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #left-side {
-  background: rgba(6, 16, 28, 0.75) !important;
-  border-right: 1px solid rgba(200, 155, 60, 0.22) !important;
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #left-side,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .with-left-side #left-side {
+  background-color: var(--lol-bg-void) !important;
 }
 
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #section-tabs a {
   color: var(--lol-text-secondary) !important;
-  border-radius: 2px !important;
+  border-radius: 5px !important;
 }
 
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #section-tabs a:hover {
-  background: rgba(200, 155, 60, 0.12) !important;
-  color: var(--lol-gold-bright) !important;
+  background-color: var(--lol-bg-elevated) !important;
+  color: #ffffff !important;
 }
 
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #section-tabs a.active {
-  background: rgba(200, 155, 60, 0.18) !important;
-  color: var(--lol-gold-bright) !important;
+  background-color: var(--lol-bg-surface) !important;
+  color: #ffffff !important;
   border-left: 3px solid var(--lol-gold-primary) !important;
   font-weight: 700 !important;
 }
 
-/* Modules, Assignments, Discussions, Quizzes */
+/* Modules, Assignments, Announcements & Discussions (v1 + v2 Redesign) */
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .context_module,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .item-group-container,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .item-group-condensed .item-group-expandable,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .discussion-section,
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-Table,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .discussion_entry,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .discussion-entries .entry,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-discussion-row,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .pinned-discussions-v2__wrapper,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .unpinned-discussions-v2__wrapper,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .closed-for-comments-discussions-v2__wrapper,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .discussions-v2__placeholder,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #announcementWrapper > div > div,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-item-row,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .course-details,
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .header-bar {
-  background: var(--lol-bg-surface) !important;
-  border-color: var(--lol-gold-border) !important;
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .assignment-student-header,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #assignments-student-footer,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .submission-details-container,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .submission-details-comments .comments,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .file-upload-submission {
+  background-color: var(--lol-bg-surface) !important;
+  border-color: var(--lol-border-subtle) !important;
   color: var(--lol-text-primary) !important;
 }
 
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-header,
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .context_module .header {
-  background: linear-gradient(90deg, rgba(15, 33, 54, 0.96), rgba(10, 22, 38, 0.96)) !important;
-  border-bottom: 1px solid var(--lol-gold-border) !important;
-  color: var(--lol-gold-bright) !important;
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .item-group-condensed .ig-header,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .context_module .header,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .rubric_container .rubric_title {
+  background-color: var(--lol-bg-elevated) !important;
+  border-color: var(--lol-border-subtle) !important;
+  color: #ffffff !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-header .name {
+  color: #ffffff !important;
+  text-shadow: none !important;
 }
 
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-row,
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-list .ig-row {
-  background: rgba(6, 16, 28, 0.9) !important;
-  border-color: rgba(200, 155, 60, 0.2) !important;
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-list .ig-row,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .item-group-condensed .ig-row,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-list .ig-row.ig-row-empty {
+  background-color: var(--lol-bg-surface) !important;
+  border-color: var(--lol-border-subtle) !important;
   color: var(--lol-text-primary) !important;
 }
 
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-row:hover {
-  background: var(--lol-bg-hover) !important;
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-row .ig-title,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-row a.ig-title,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-row .title {
+  color: #ffffff !important;
 }
 
-/* Grades Table */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-row .ig-details,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-row .ig-type-icon,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-row .module_item_icons,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .discussion-pubdate,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .discussion-tododate,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .discussion-points {
+  color: var(--lol-text-secondary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ig-row:hover,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .context_module_item.context_module_item_hover {
+  background-color: var(--lol-bg-hover) !important;
+}
+
+/* Quizzes */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #questions.assessing,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #questions .group_top,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .question,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .quiz-submission,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .quiz_comment {
+  background-color: var(--lol-bg-surface) !important;
+  border-color: var(--lol-border-subtle) !important;
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .question .header,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #questions.assessment_results .question .header {
+  background-color: var(--lol-bg-elevated) !important;
+  border-color: var(--lol-border-subtle) !important;
+  color: #ffffff !important;
+}
+
+/* Syllabus, Pages & Instructor Inline Content Overrides */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .pages.show .page-title,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .user_content,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .user_content.enhanced {
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .user_content span[style*="color: #000"],
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .user_content span[style*="color: rgb(0, 0, 0)"],
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .user_content p[style*="color: #000"],
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .user_content td[style*="color: #000"] {
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .user_content div[style*="background-color: #fff"],
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .user_content div[style*="background: #fff"],
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .user_content span[style*="background-color: #fff"],
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .user_content table[style*="background-color: #fff"] {
+  background-color: var(--lol-bg-surface) !important;
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #syllabus tr.date.date_passed td,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #syllabus tr.date.date_passed th {
+  background-color: var(--lol-bg-client) !important;
+  color: var(--lol-text-muted) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #syllabus tr.date.selected td,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #syllabus tr.date.selected th,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #syllabus tr.date.related td,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #syllabus tr.date.related th {
+  background-color: var(--lol-bg-elevated) !important;
+}
+
+/* Grades, Summary & Standard Canvas Tables */
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #grades_summary th,
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] table.ic-Table thead th {
-  background: var(--lol-bg-elevated) !important;
-  color: var(--lol-gold-primary) !important;
-  border-color: var(--lol-gold-border) !important;
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] table.ic-Table thead th,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] table.summary thead th,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .rubric_container th {
+  background-color: var(--lol-bg-elevated) !important;
+  color: var(--lol-gold-bright) !important;
+  border-color: var(--lol-border-subtle) !important;
 }
 
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #grades_summary tr,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #grades_summary td,
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] table.ic-Table tbody td {
-  background: var(--lol-bg-surface) !important;
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] table.ic-Table tbody td,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] table.summary tbody th,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] table.summary td,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .rubric_container td {
+  background-color: var(--lol-bg-surface) !important;
   color: var(--lol-text-primary) !important;
-  border-color: rgba(200, 155, 60, 0.18) !important;
+  border-color: var(--lol-border-subtle) !important;
 }
 
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #grades_summary tr:hover td {
-  background: var(--lol-bg-hover) !important;
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-Table.ic-Table--striped tbody tr:nth-child(odd) td {
+  background-color: var(--lol-bg-client) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] #grades_summary tr:hover td,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-Table.ic-Table--hover-row tbody tr:hover td {
+  background-color: var(--lol-bg-hover) !important;
+}
+
+/* Files & Outcomes */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ef-header,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ef-directory-header,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ef-footer,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ef-main .ef-folder-content,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .outcomes-browser .outcomes-main,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .outcomes-browser .outcomes-sidebar,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .outcomes-browser .outcomes-content {
+  background-color: var(--lol-bg-surface) !important;
+  border-color: var(--lol-border-subtle) !important;
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ef-item-row:hover {
+  background-color: var(--lol-bg-hover) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ef-plain-link,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ef-plain-link:hover {
+  color: var(--lol-text-primary) !important;
+}
+
+/* ==========================================================================
+   7. Controls, Form Inputs, Dropdowns, Dialogs, Code & Notifications
+   ========================================================================== */
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] input[type="text"]:not(.lol-search-input),
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] input[type="search"]:not(.lol-search-input),
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] input[type="email"],
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] input[type="password"],
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] input[type="number"],
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] input[type="url"],
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] input[type="date"],
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] input[type="time"],
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] select,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] textarea,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .uneditable-input,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ac-input-box {
+  background-color: var(--lol-bg-elevated) !important;
+  border-color: var(--lol-border-medium) !important;
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .dropdown-menu,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .popover,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ui-dialog,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ui-widget-content,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ui-dialog .ui-dialog-buttonpane,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ui-dialog .ui-dialog-titlebar,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ui-tabs .ui-tabs-panel,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .al-options,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-notification__content {
+  background-color: var(--lol-bg-surface) !important;
+  border-color: var(--lol-border-medium) !important;
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .dropdown-menu li > a {
+  color: var(--lol-text-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .dropdown-menu li > a:hover,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .dropdown-menu li > a:focus {
+  background-color: var(--lol-bg-hover) !important;
+  color: #ffffff !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] code,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] pre {
+  background-color: var(--lol-bg-client) !important;
+  border-color: var(--lol-border-subtle) !important;
+  color: #e6edf5 !important;
+}
+
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-flash-info,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-flash-success,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-flash-warning,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ic-flash-error {
+  background-color: var(--lol-bg-elevated) !important;
+  border-color: var(--lol-border-medium) !important;
+  color: var(--lol-text-primary) !important;
 }
 
 /* Native Canvas Buttons */
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .Button:not(.Button--icon-action),
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .btn {
-  background: linear-gradient(180deg, #19293b, #0e1a28) !important;
-  border: 1px solid var(--lol-gold-dark) !important;
-  color: var(--lol-gold-bright) !important;
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .btn,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ui-button {
+  background-color: var(--lol-bg-elevated) !important;
+  background-image: none !important;
+  border: 1px solid var(--lol-border-medium) !important;
+  color: #ffffff !important;
 }
 
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .Button:not(.Button--icon-action):hover,
-html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .btn:hover {
-  border-color: var(--lol-gold-primary) !important;
-  background: linear-gradient(180deg, #22384f, #132336) !important;
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .btn:hover,
+html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .ui-button:hover {
+  border-color: var(--lol-gold-border-strong) !important;
+  background-color: var(--lol-bg-hover) !important;
 }
 
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .Button--primary,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .btn-primary {
-  background: linear-gradient(180deg, #163b47, #0b2430) !important;
+  background-color: #103242 !important;
   border: 1px solid var(--lol-cyan) !important;
-  color: #e6fffe !important;
+  color: #ffffff !important;
 }
 
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .Button--primary:hover,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .btn-primary:hover {
-  box-shadow: 0 0 14px rgba(10, 200, 185, 0.45) !important;
+  background-color: #154459 !important;
 }
 
 /* ==========================================================================
-   5. Safe-Zone Protections (Editors, Embedded Docs, Native Color Swatches)
+   8. Safe-Zone Protections (Editors, Embedded Docs, Native Color Swatches)
    ========================================================================== */
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .tox-tinymce,
 html[data-lol-canvas-theme="active"][data-lol-subpages="active"] .mce-content-body,

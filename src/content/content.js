@@ -1,12 +1,24 @@
 (() => {
   'use strict';
 
-  // Prevent double initialization if dynamically injected into an already-active tab
   if (window.__hextechCanvasInitialized) return;
   window.__hextechCanvasInitialized = true;
 
+  // Hand off cleanly from document_start early observer
+  if (window.__hextechEarlyObserver) {
+    try {
+      window.__hextechEarlyObserver.disconnect();
+    } catch {
+      // ignore
+    }
+    delete window.__hextechEarlyObserver;
+  }
+
   const root = (globalThis.HextechCanvas = globalThis.HextechCanvas || {});
-  const { api, utils, canvasApi, gallery, FALLBACK_CHAMPIONS, FALLBACK_DDRAGON_VERSION } = root;
+  const { api, utils, canvasApi, contrastGuard, gallery, FALLBACK_CHAMPIONS, FALLBACK_DDRAGON_VERSION } = root;
+
+  const EARLY_STATE_KEY = '__hextech_canvas_state';
+  const EARLY_ART_KEY = '__hextech_canvas_art';
 
   let state = {
     settings: { ...utils.DEFAULT_SETTINGS },
@@ -19,11 +31,37 @@
 
   let observer = null;
   let renderTimer = null;
+  let contrastTimer = null;
+
+  function syncEarlyPaintHint() {
+    try {
+      window.localStorage.setItem(
+        EARLY_STATE_KEY,
+        JSON.stringify({
+          enabled: Boolean(state.settings.enabled),
+          themeSubpages: Boolean(state.settings.themeSubpages),
+          cardSize: state.settings.cardSize || 'canvas'
+        })
+      );
+    } catch {
+      // Ignore storage errors in restricted frames
+    }
+  }
+
+  function syncEarlyArtCache(artCache) {
+    if (!artCache || Object.keys(artCache).length === 0) return;
+    try {
+      window.localStorage.setItem(EARLY_ART_KEY, JSON.stringify(artCache));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
 
   function applyThemeAttributes() {
     const html = document.documentElement;
     if (state.settings.enabled) {
       html.dataset.lolCanvasTheme = 'active';
+      html.dataset.lolCardSize = state.settings.cardSize || 'canvas';
       if (state.settings.themeSubpages) {
         html.dataset.lolSubpages = 'active';
       } else {
@@ -32,13 +70,24 @@
     } else {
       delete html.dataset.lolCanvasTheme;
       delete html.dataset.lolSubpages;
+      delete html.dataset.lolCardSize;
     }
+    syncEarlyPaintHint();
   }
 
   async function saveCourseMapping(courseId, mapping) {
     state.courseMappings = {
       ...state.courseMappings,
-      [courseId]: { champId: mapping.champId, skinNum: Number(mapping.skinNum) || 0 }
+      [courseId]: {
+        champId: mapping.champId,
+        champKey: mapping.champKey || '',
+        skinNum: Number(mapping.skinNum) || 0,
+        skinId: mapping.skinId ?? null,
+        skinName: mapping.skinName || 'Default',
+        tileUrl: mapping.tileUrl || '',
+        artUrl: mapping.artUrl || '',
+        splashUrl: mapping.splashUrl || ''
+      }
     };
     await api.storage.set({ courseMappings: state.courseMappings });
     renderNow();
@@ -52,13 +101,19 @@
     renderNow();
   }
 
-  async function shuffleDefaultChampions() {
-    state.settings = {
-      ...state.settings,
-      shuffleSeed: (Number(state.settings.shuffleSeed) || 0) + 1
-    };
-    await api.storage.set({ settings: state.settings });
-    renderNow();
+  function scheduleContrastGuard(delay = 220) {
+    if (!contrastGuard) return;
+    if (contrastTimer) clearTimeout(contrastTimer);
+    if (!state.settings.enabled || !state.settings.themeSubpages) {
+      contrastGuard.revert();
+      return;
+    }
+    contrastTimer = setTimeout(() => {
+      contrastTimer = null;
+      if (state.settings.enabled && state.settings.themeSubpages) {
+        contrastGuard.apply();
+      }
+    }, delay);
   }
 
   function renderNow() {
@@ -66,21 +121,24 @@
 
     if (!state.settings.enabled) {
       gallery.teardown();
+      contrastGuard?.revert();
       return;
     }
 
     if (canvasApi.isDashboardPage()) {
-      gallery.renderDashboard({
+      const artCache = gallery.renderDashboard({
         champions: state.champions,
         version: state.version,
         settings: state.settings,
         courseMappings: state.courseMappings,
         gradesMap: state.gradesMap,
         onSaveMapping: saveCourseMapping,
-        onResetMapping: resetCourseMapping,
-        onShuffle: shuffleDefaultChampions
+        onResetMapping: resetCourseMapping
       });
+      syncEarlyArtCache(artCache);
     }
+
+    scheduleContrastGuard(180);
   }
 
   function scheduleRender() {
@@ -88,7 +146,7 @@
     renderTimer = setTimeout(() => {
       renderTimer = null;
       renderNow();
-    }, 90);
+    }, 80);
   }
 
   function isOwnMutation(mutation) {
@@ -104,7 +162,7 @@
 
   function startObserver() {
     if (observer) return;
-    const watchRoot = document.getElementById('content') || document.body;
+    const watchRoot = document.body || document.documentElement;
     if (!watchRoot) return;
 
     observer = new MutationObserver((mutations) => {
@@ -124,13 +182,16 @@
   async function loadStorageState() {
     try {
       const stored = await api.storage.get(['settings', 'courseMappings']);
+      const rawSettings = stored?.settings || {};
+      const cardSize = utils.CARD_SIZES.includes(rawSettings.cardSize) ? rawSettings.cardSize : 'canvas';
       state.settings = {
         ...utils.DEFAULT_SETTINGS,
-        ...(stored?.settings || {})
+        ...rawSettings,
+        cardSize
       };
       state.courseMappings = stored?.courseMappings || {};
     } catch {
-      // Retain defaults when running in standalone mock harnesses without extension storage
+      // Retain defaults in standalone mock harnesses
     }
   }
 
@@ -156,32 +217,41 @@
   }
 
   async function init() {
-    if (!canvasApi.isCanvasPage()) return;
+    if (!canvasApi.isCanvasPage()) {
+      delete document.documentElement.dataset.lolCanvasTheme;
+      delete document.documentElement.dataset.lolSubpages;
+      delete document.documentElement.dataset.lolCardSize;
+      return;
+    }
 
     await loadStorageState();
     applyThemeAttributes();
 
     if (state.settings.enabled) {
-      // Render immediately with cached/fallback roster so there's zero flash,
-      // then re-render once full Data Dragon roster & grades resolve.
       renderNow();
       startObserver();
 
       await Promise.all([loadChampionRoster(), loadGradesIfNeeded()]);
       renderNow();
+      // Secondary contrast sweep after lazy React tabs (Calendar/Inbox/Discussions v2) hydrate
+      scheduleContrastGuard(1200);
     } else {
+      gallery.teardown();
+      contrastGuard?.revert();
       startObserver();
     }
   }
 
-  // React to instant settings/mapping updates from the Popup or other tabs
   if (api?.storage?.onChanged) {
     api.storage.onChanged.addListener(async (changes, area) => {
       if (area !== 'local') return;
       if (changes.settings) {
+        const rawSettings = changes.settings.newValue || {};
+        const cardSize = utils.CARD_SIZES.includes(rawSettings.cardSize) ? rawSettings.cardSize : 'canvas';
         state.settings = {
           ...utils.DEFAULT_SETTINGS,
-          ...(changes.settings.newValue || {})
+          ...rawSettings,
+          cardSize
         };
       }
       if (changes.courseMappings) {
@@ -207,11 +277,13 @@
     });
   }
 
-  // Expose hook for local test harness inspection
   root.controller = {
     init,
     renderNow,
-    teardown: () => gallery.teardown(),
+    teardown: () => {
+      gallery.teardown();
+      contrastGuard?.revert();
+    },
     getState: () => state
   };
 

@@ -6,6 +6,13 @@
   <meta name="apple-itunes-app" content="app-id=480883488" />
   <title>Dashboard — Canvas LMS Mock Harness</title>
 
+  <!-- All theme stylesheets + early bootstrap loaded at document_start -->
+  <link rel="stylesheet" href="../../src/styles/early-paint.css" />
+  <link rel="stylesheet" href="../../src/styles/hextech-tokens.css" />
+  <link rel="stylesheet" href="../../src/styles/gallery.css" />
+  <link rel="stylesheet" href="../../src/styles/canvas-subpages.css" />
+  <script src="../../src/content/early-theme.js"></script>
+
   <!-- Base Vanilla Canvas-like layout styles (active when extension is toggled OFF) -->
   <style>
     * { box-sizing: border-box; }
@@ -40,10 +47,16 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      gap: 4px;
       padding: 10px 4px;
-      color: #fff;
+      color: #2d3b45;
       text-decoration: none;
       font-size: 11px;
+    }
+    .menu-item-icon-container svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
     }
     #wrapper {
       flex: 1 1 auto;
@@ -64,8 +77,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 0 14px;
-      margin-bottom: 16px;
+      padding: 0 0 12px 0;
+      margin-bottom: 12px;
       border-bottom: 1px solid #c7cdd1;
     }
     .ic-Dashboard-header__title {
@@ -79,6 +92,7 @@
     }
     .ic-DashboardCard {
       width: 262px;
+      height: 262px;
       background: #fff;
       border-radius: 4px;
       box-shadow: 0 2px 5px rgba(0,0,0,0.16);
@@ -88,6 +102,7 @@
     }
     .ic-DashboardCard__header {
       position: relative;
+      flex: 1 1 auto;
     }
     .ic-DashboardCard__header_hero {
       height: 146px;
@@ -138,7 +153,7 @@
       position: relative;
       text-decoration: none;
       color: #556572;
-      font-size: 13px;
+      font-size: 14px;
       padding: 4px 8px;
     }
     .ic-DashboardCard__action-badge {
@@ -152,7 +167,7 @@
       padding: 1px 5px;
     }
     #right-side-wrapper {
-      width: 280px;
+      width: 270px;
       padding: 20px;
       border-left: 1px solid #c7cdd1;
       flex-shrink: 0;
@@ -172,29 +187,25 @@
       right: 14px;
       z-index: 99999;
       display: flex;
+      align-items: center;
       gap: 8px;
-      background: #091428;
-      border: 1px solid #c89b3c;
+      background: #0b1624;
+      border: 1px solid rgba(212, 170, 82, 0.55);
       padding: 8px 12px;
-      border-radius: 4px;
-      color: #f0e6d2;
+      border-radius: 8px;
+      color: #f4f6f9;
       font-size: 12px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.55);
     }
     .harness-bar button {
-      background: #142a44;
-      color: #f0e6d2;
-      border: 1px solid #c89b3c;
+      background: #132236;
+      color: #f4f6f9;
+      border: 1px solid rgba(255,255,255,0.16);
       padding: 4px 10px;
       cursor: pointer;
-      border-radius: 2px;
+      border-radius: 5px;
     }
   </style>
-
-  <!-- Load Extension Stylesheets -->
-  <link rel="stylesheet" href="../../src/styles/hextech-tokens.css" />
-  <link rel="stylesheet" href="../../src/styles/gallery.css" />
-  <link rel="stylesheet" href="../../src/styles/canvas-subpages.css" />
 </head>
 <body>
   <div id="application" class="ic-app">
@@ -202,16 +213,28 @@
       <div class="ic-app-header__logomark-container" style="padding: 8px; font-weight: 700;">LMS</div>
       <ul class="ic-app-header__menu-list">
         <li class="ic-app-header__menu-list-item ic-app-header__menu-list-item--active">
-          <a class="ic-app-header__menu-list-link" href="#dashboard"><span class="menu-item__text">Dashboard</span></a>
+          <a class="ic-app-header__menu-list-link" href="#dashboard">
+            <span class="menu-item-icon-container"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg></span>
+            <span class="menu-item__text">Dashboard</span>
+          </a>
         </li>
         <li class="ic-app-header__menu-list-item">
-          <a class="ic-app-header__menu-list-link" href="#courses"><span class="menu-item__text">Courses</span></a>
+          <a class="ic-app-header__menu-list-link" href="#courses">
+            <span class="menu-item-icon-container"><svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></span>
+            <span class="menu-item__text">Courses</span>
+          </a>
         </li>
         <li class="ic-app-header__menu-list-item">
-          <a class="ic-app-header__menu-list-link" href="#calendar"><span class="menu-item__text">Calendar</span></a>
+          <a class="ic-app-header__menu-list-link" href="#calendar">
+            <span class="menu-item-icon-container"><svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg></span>
+            <span class="menu-item__text">Calendar</span>
+          </a>
         </li>
         <li class="ic-app-header__menu-list-item">
-          <a class="ic-app-header__menu-list-link" href="#inbox"><span class="menu-item__text">Inbox</span></a>
+          <a class="ic-app-header__menu-list-link" href="#inbox">
+            <span class="menu-item-icon-container"><svg viewBox="0 0 24 24"><path d="M19 3H4.99C3.88 3 3 3.9 3 5v14c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"/></svg></span>
+            <span class="menu-item__text">Inbox</span>
+          </a>
         </li>
       </ul>
     </header>
@@ -228,7 +251,6 @@
             <div id="DashboardCard_Container">
               <div class="ic-DashboardCard__box">
                 <div class="ic-DashboardCard__box__container">
-                  <!-- Card 1 -->
                   <div class="ic-DashboardCard" draggable="true">
                     <div class="ic-DashboardCard__header">
                       <div class="ic-DashboardCard__header_hero" style="background-color: #1f78b4;"></div>
@@ -249,7 +271,6 @@
                     </div>
                   </div>
 
-                  <!-- Card 2 -->
                   <div class="ic-DashboardCard" draggable="true">
                     <div class="ic-DashboardCard__header">
                       <div class="ic-DashboardCard__header_hero" style="background-color: #b52b65;"></div>
@@ -269,7 +290,6 @@
                     </div>
                   </div>
 
-                  <!-- Card 3 -->
                   <div class="ic-DashboardCard" draggable="true">
                     <div class="ic-DashboardCard__header">
                       <div class="ic-DashboardCard__header_hero" style="background-color: #2e8b57;"></div>
@@ -289,7 +309,6 @@
                     </div>
                   </div>
 
-                  <!-- Card 4 -->
                   <div class="ic-DashboardCard" draggable="true">
                     <div class="ic-DashboardCard__header">
                       <div class="ic-DashboardCard__header_hero" style="background-color: #c27c0e;"></div>
@@ -309,6 +328,12 @@
                   </div>
                 </div>
               </div>
+            </div>
+
+            <!-- Sample instructor-pasted inline HTML box to verify Contrast Guard -->
+            <div style="margin-top: 24px; padding: 14px; border-radius: 6px; background-color: #ffffff; color: #111111; border: 1px solid #dddddd;">
+              <strong>Contrast Guard Verification Box:</strong>
+              <span style="color: #000000;">Inline dark text on white background automatically upgrades to readable Hextech dark mode and reverts cleanly when toggled OFF.</span>
             </div>
           </div>
         </div>
@@ -338,12 +363,18 @@
   <div class="harness-bar">
     <span>Mock Harness:</span>
     <button type="button" id="harness-toggle">Toggle ON/OFF</button>
+    <button type="button" id="harness-size">Cycle Size</button>
   </div>
 
-  <!-- Mock chrome.* APIs so the fixture runs standalone in any browser -->
   <script>
     const mockStore = {
-      settings: { enabled: true, themeSubpages: true, showMasteryBadges: true, showFilterBar: true, shuffleSeed: 0 },
+      settings: {
+        enabled: true,
+        themeSubpages: true,
+        showMasteryBadges: true,
+        cardSize: 'canvas',
+        shuffleSeed: 0
+      },
       courseMappings: {}
     };
     const mockListeners = [];
@@ -372,13 +403,28 @@
             return { ok: true, version: '15.2.1', champions: window.HextechCanvas.FALLBACK_CHAMPIONS };
           }
           if (msg.type === 'GET_CHAMPION_SKINS') {
+            const id = msg.champId;
+            const key = msg.champKey || '103';
             return {
               ok: true,
               version: '15.2.1',
               skins: [
-                { num: 0, name: 'Default' },
-                { num: 1, name: 'Classic Variant' },
-                { num: 2, name: 'Star Guardian / Prestige' }
+                {
+                  id: Number(key) * 1000,
+                  num: 0,
+                  name: 'Default',
+                  tileUrl: `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-tiles/${key}/${Number(key) * 1000}.jpg`,
+                  loadScreenUrl: `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${id}_0.jpg`,
+                  splashUrl: `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${id}_0.jpg`
+                },
+                {
+                  id: Number(key) * 1000 + 27,
+                  num: 27,
+                  name: 'Spirit Blossom',
+                  tileUrl: `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-tiles/${key}/${Number(key) * 1000 + 27}.jpg`,
+                  loadScreenUrl: `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${id}_27.jpg`,
+                  splashUrl: `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${id}_27.jpg`
+                }
               ]
             };
           }
@@ -393,8 +439,8 @@
   <script src="../../src/shared/fallback-champions.js"></script>
   <script src="../../src/shared/utils.js"></script>
   <script src="../../src/content/canvas-api.js"></script>
+  <script src="../../src/content/contrast-guard.js"></script>
   <script>
-    // Provide sample grades for the local mock harness
     window.HextechCanvas.canvasApi.fetchCourseGrades = async () => new Map([
       ['10101', { score: 96.4, grade: 'A' }],
       ['10102', { score: 91.2, grade: 'A-' }],
@@ -409,6 +455,11 @@
     document.getElementById('harness-toggle').addEventListener('click', () => {
       const next = { ...mockStore.settings, enabled: !mockStore.settings.enabled };
       window.chrome.storage.local.set({ settings: next });
+    });
+    const sizes = ['canvas', 'compact', 'portrait'];
+    document.getElementById('harness-size').addEventListener('click', () => {
+      const idx = (sizes.indexOf(mockStore.settings.cardSize) + 1) % sizes.length;
+      window.chrome.storage.local.set({ settings: { ...mockStore.settings, cardSize: sizes[idx] } });
     });
   </script>
 </body>

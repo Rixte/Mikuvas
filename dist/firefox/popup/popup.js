@@ -7,19 +7,28 @@
   const elStatusDesc = document.getElementById('status-desc');
   const elSubpages = document.getElementById('toggle-subpages');
   const elMastery = document.getElementById('toggle-mastery');
-  const elFilterbar = document.getElementById('toggle-filterbar');
   const elPatchBadge = document.getElementById('patch-badge');
+  const elCardSizeGroup = document.getElementById('card-size-group');
+  const elSavedPresetControls = document.getElementById('saved-preset-controls');
+  const elPresetSelect = document.getElementById('preset-select');
+  const elApplyPreset = document.getElementById('btn-apply-preset');
+  const elDeletePreset = document.getElementById('btn-delete-preset');
+  const elSavePresetForm = document.getElementById('save-preset-form');
+  const elPresetNameInput = document.getElementById('preset-name-input');
   const elEnableCurrent = document.getElementById('btn-enable-current');
   const elCurrentHostLabel = document.getElementById('current-host-label');
   const elDomainForm = document.getElementById('custom-domain-form');
   const elDomainInput = document.getElementById('domain-input');
   const elDomainList = document.getElementById('domain-list');
   const elToast = document.getElementById('toast');
+  const elShuffle = document.getElementById('btn-shuffle');
   const elRefreshRoster = document.getElementById('btn-refresh-roster');
   const elResetMappings = document.getElementById('btn-reset-mappings');
 
   let settings = { ...utils.DEFAULT_SETTINGS };
   let customOrigins = [];
+  let savedPresets = [];
+  let courseMappings = {};
   let activeTab = null;
   let toastTimer = null;
 
@@ -30,7 +39,7 @@
     toastTimer = setTimeout(() => {
       elToast.textContent = '';
       elToast.classList.remove('error');
-    }, 3200);
+    }, 3000);
   }
 
   function renderSettingsUI() {
@@ -40,12 +49,31 @@
       : 'Paused — showing vanilla Canvas';
     elSubpages.checked = Boolean(settings.themeSubpages);
     elMastery.checked = Boolean(settings.showMasteryBadges);
-    elFilterbar.checked = Boolean(settings.showFilterBar);
 
     const disableSub = !settings.enabled;
     elSubpages.disabled = disableSub;
     elMastery.disabled = disableSub;
-    elFilterbar.disabled = disableSub;
+
+    const currentSize = utils.CARD_SIZES.includes(settings.cardSize) ? settings.cardSize : 'canvas';
+    for (const btn of elCardSizeGroup.querySelectorAll('.seg-btn')) {
+      btn.classList.toggle('active', btn.dataset.size === currentSize);
+    }
+  }
+
+  function renderSavedPresets() {
+    elPresetSelect.textContent = '';
+    if (savedPresets.length === 0) {
+      elSavedPresetControls.classList.add('hidden');
+      return;
+    }
+
+    elSavedPresetControls.classList.remove('hidden');
+    for (const preset of savedPresets) {
+      const opt = document.createElement('option');
+      opt.value = preset.id;
+      opt.textContent = preset.name;
+      elPresetSelect.appendChild(opt);
+    }
   }
 
   function renderCustomDomains() {
@@ -105,6 +133,51 @@
     await api.storage.set({ settings });
   }
 
+  async function loadSelectedPreset() {
+    const id = elPresetSelect.value;
+    const found = savedPresets.find((p) => p.id === id);
+    if (!found) return;
+
+    courseMappings = { ...(found.courseMappings || {}) };
+    await api.storage.set({ courseMappings });
+    showToast(`Loaded preset "${found.name}"`);
+  }
+
+  async function saveCurrentAsPreset(name) {
+    const trimmed = name.trim();
+    if (!trimmed) {
+      showToast('Enter a name for your preset.', true);
+      return;
+    }
+
+    const stored = await api.storage.get(['courseMappings']);
+    const latestMappings = stored?.courseMappings || courseMappings || {};
+    const id = `custom:${Date.now()}`;
+    const newPreset = {
+      id,
+      name: trimmed,
+      courseMappings: latestMappings,
+      createdAt: Date.now()
+    };
+
+    savedPresets = [...savedPresets, newPreset];
+    await api.storage.set({ savedPresets });
+    elPresetNameInput.value = '';
+    renderSavedPresets();
+    elPresetSelect.value = id;
+    showToast(`Saved preset "${trimmed}"`);
+  }
+
+  async function deleteSelectedPreset() {
+    const id = elPresetSelect.value;
+    const target = savedPresets.find((p) => p.id === id);
+    if (!target) return;
+    savedPresets = savedPresets.filter((p) => p.id !== id);
+    await api.storage.set({ savedPresets });
+    renderSavedPresets();
+    showToast(`Deleted "${target.name}"`);
+  }
+
   async function addCustomDomain(rawInput, injectActiveTab = false) {
     const origin = utils.normalizeCustomOrigin(rawInput);
     if (!origin) {
@@ -140,7 +213,7 @@
 
       elDomainInput.value = '';
       renderCustomDomains();
-      showToast(`Enabled Hextech Canvas on ${host}`);
+      showToast(`Enabled on ${host}`);
     } catch (err) {
       showToast(err?.message || 'Could not add domain', true);
     }
@@ -177,7 +250,17 @@
   elEnabled.addEventListener('change', () => saveSettings({ enabled: elEnabled.checked }));
   elSubpages.addEventListener('change', () => saveSettings({ themeSubpages: elSubpages.checked }));
   elMastery.addEventListener('change', () => saveSettings({ showMasteryBadges: elMastery.checked }));
-  elFilterbar.addEventListener('change', () => saveSettings({ showFilterBar: elFilterbar.checked }));
+
+  for (const btn of elCardSizeGroup.querySelectorAll('.seg-btn')) {
+    btn.addEventListener('click', () => saveSettings({ cardSize: btn.dataset.size }));
+  }
+
+  elApplyPreset.addEventListener('click', loadSelectedPreset);
+  elDeletePreset.addEventListener('click', deleteSelectedPreset);
+  elSavePresetForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    saveCurrentAsPreset(elPresetNameInput.value);
+  });
 
   elEnableCurrent.addEventListener('click', () => {
     const origin = elEnableCurrent.dataset.origin;
@@ -193,21 +276,30 @@
     addCustomDomain(val, Boolean(normalized && normalized === activeOrigin));
   });
 
+  elShuffle.addEventListener('click', async () => {
+    await saveSettings({ shuffleSeed: (Number(settings.shuffleSeed) || 0) + 1 });
+    showToast('Shuffled default champions.');
+  });
+
   elRefreshRoster.addEventListener('click', () => {
     elPatchBadge.textContent = 'Updating...';
     refreshPatchInfo(true);
   });
 
   elResetMappings.addEventListener('click', async () => {
+    courseMappings = {};
     await api.storage.set({ courseMappings: {} });
-    showToast('Reset all courses to auto-assigned champions.');
+    showToast('Reset all courses to default champions.');
   });
 
-  // Init
   async function init() {
-    const stored = await api.storage.get(['settings', 'customOrigins']);
-    settings = { ...utils.DEFAULT_SETTINGS, ...(stored?.settings || {}) };
+    const stored = await api.storage.get(['settings', 'customOrigins', 'savedPresets', 'courseMappings']);
+    const rawSettings = stored?.settings || {};
+    const cardSize = utils.CARD_SIZES.includes(rawSettings.cardSize) ? rawSettings.cardSize : 'canvas';
+    settings = { ...utils.DEFAULT_SETTINGS, ...rawSettings, cardSize };
     customOrigins = Array.isArray(stored?.customOrigins) ? stored.customOrigins : [];
+    savedPresets = Array.isArray(stored?.savedPresets) ? stored.savedPresets : [];
+    courseMappings = stored?.courseMappings || {};
 
     try {
       const tabs = await api.tabs.query({ active: true, currentWindow: true });
@@ -217,6 +309,7 @@
     }
 
     renderSettingsUI();
+    renderSavedPresets();
     renderCustomDomains();
     refreshPatchInfo(false);
   }

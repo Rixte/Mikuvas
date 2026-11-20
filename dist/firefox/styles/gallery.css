@@ -1,103 +1,527 @@
-/* Hextech Canvas — Dashboard Champion Collection Gallery & Picker Modal */
+/* Hextech Canvas — Polished Native-Scale Dashboard Gallery & Champion/Skin Picker */
 
 /* ==========================================================================
-   1. Dashboard Header & Gallery Grid Container
+   1. Dashboard Header, Skeleton Placeholders & Clean Grid Alignment
    ========================================================================== */
 html[data-lol-canvas-theme="active"] #dashboard_header_container,
 html[data-lol-canvas-theme="active"] .ic-Dashboard-header__layout {
-  background: linear-gradient(180deg, rgba(10, 22, 38, 0.96), rgba(6, 16, 28, 0.92)) !important;
-  border-bottom: 1px solid var(--lol-gold-border) !important;
-  color: var(--lol-gold-bright) !important;
+  background: rgba(5, 12, 21, 0.94) !important;
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--lol-border-subtle) !important;
+  color: var(--lol-text-primary) !important;
 }
 
 html[data-lol-canvas-theme="active"] .ic-Dashboard-header__title {
-  font-family: var(--lol-font-display) !important;
-  color: var(--lol-gold-bright) !important;
-  letter-spacing: 0.08em !important;
-  text-transform: uppercase !important;
-  text-shadow: 0 2px 10px rgba(200, 155, 60, 0.25);
+  font-family: var(--lol-font-sans) !important;
+  color: var(--lol-text-primary) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
 }
 
 html[data-lol-canvas-theme="active"] #DashboardCard_Container {
   background: transparent !important;
-  padding-top: 8px;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__box {
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 html[data-lol-canvas-theme="active"] .ic-DashboardCard__box__container {
   display: flex !important;
   flex-wrap: wrap !important;
-  gap: 22px !important;
+  gap: var(--lol-card-gap) !important;
   align-items: stretch !important;
-  padding: 6px 2px 24px !important;
+  margin: 0 !important;
+  padding: 12px 0 28px 0 !important;
+}
+
+/* Prevent Canvas's SVG loading skeletons from flashing bright white */
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__placeholder-svg,
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__placeholder-svg rect {
+  background: var(--lol-bg-surface) !important;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__placeholder-svg .ic-DashboardCard__placeholder-animates > * {
+  fill: var(--lol-bg-elevated) !important;
 }
 
 /* ==========================================================================
-   2. LoL Client Champion Gallery Filter & Search Toolbar
+   2. Native-Sized Champion Course Cards (.ic-DashboardCard)
    ========================================================================== */
-.lol-gallery-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 16px;
-  margin: 0 0 18px 0;
-  padding: 12px 16px;
-  background: linear-gradient(135deg, rgba(10, 22, 38, 0.96), rgba(4, 12, 22, 0.96));
-  border: 1px solid var(--lol-gold-border);
-  box-shadow: inset 0 1px 0 rgba(240, 230, 210, 0.08), 0 6px 20px rgba(0, 0, 0, 0.45);
-  border-radius: 3px;
-  font-family: var(--lol-font-ui);
-  color: var(--lol-text-primary);
-  position: relative;
+html[data-lol-canvas-theme="active"] .ic-DashboardCard {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: var(--lol-card-w) !important;
+  height: var(--lol-card-h) !important;
+  min-height: var(--lol-card-h) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--lol-bg-surface) !important;
+  border: 1px solid var(--lol-gold-border) !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  box-shadow: var(--lol-shadow-card) !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.2s ease,
+              box-shadow 0.2s ease !important;
 }
 
-.lol-gallery-toolbar::before {
+html[data-lol-canvas-theme="active"] .ic-DashboardCard:hover {
+  transform: translateY(-3px);
+  border-color: var(--lol-tier-color, var(--lol-gold-border-strong)) !important;
+  box-shadow: var(--lol-shadow-card-hover), 0 0 18px var(--lol-tier-glow, rgba(200, 155, 60, 0.26)) !important;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard.lol-lockin-flash {
+  animation: lolLockInShimmer 0.7s ease-out;
+}
+
+/* Header area holds champion artwork + course title above the native action bar */
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  height: var(--lol-card-header-h) !important;
+  min-height: 0 !important;
+  background: var(--lol-bg-surface) !important;
+  overflow: hidden !important;
+}
+
+/* Champion Artwork Layer (supports both Canvas underscore & hyphen classes) */
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header_hero,
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-hero {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 1 !important;
+  background-color: var(--lol-bg-surface) !important;
+  background-image:
+    var(--lol-champ-art, none),
+    var(--lol-champ-fallback, none),
+    radial-gradient(circle at 50% 24%, #152840 0%, #050c15 78%) !important;
+  background-size: cover !important;
+  background-position: center 18% !important;
+  background-repeat: no-repeat !important;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease !important;
+  z-index: 1 !important;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard:hover .ic-DashboardCard__header_hero,
+html[data-lol-canvas-theme="active"] .ic-DashboardCard:hover .ic-DashboardCard__header-hero {
+  transform: scale(1.045);
+  filter: brightness(1.05);
+}
+
+/* Hide Canvas-uploaded thumbnail img inside header_hero without removing it from React */
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header_hero img,
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-hero img {
+  opacity: 0 !important;
+}
+
+/* Smooth multi-stop bottom scrim so artwork breathes up top and Course Name shines below */
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header::after {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--lol-gold-primary), var(--lol-cyan), var(--lol-gold-primary), transparent);
-  opacity: 0.75;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 12, 21, 0.34) 0%,
+    rgba(5, 12, 21, 0.02) 24%,
+    rgba(5, 12, 21, 0.08) 42%,
+    rgba(5, 12, 21, 0.8) 68%,
+    rgba(5, 12, 21, 0.96) 100%
+  );
 }
 
-.lol-toolbar-left,
-.lol-toolbar-right {
+/* Course Title, Code & Term — Clean Padding, Course Name as Hero Highlight */
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header_content,
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-content {
+  position: relative !important;
+  z-index: 5 !important;
+  margin-top: auto !important;
+  padding: 12px 14px 11px !important;
+  background: transparent !important;
+  box-sizing: border-box !important;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__link {
+  position: relative !important;
+  z-index: 5 !important;
+  display: block !important;
+  text-decoration: none !important;
+  color: inherit !important;
+  background: transparent !important;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__link:focus-visible {
+  outline: 2px solid var(--lol-cyan) !important;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-title {
+  margin: 0 0 4px 0 !important;
+  font-family: var(--lol-font-sans) !important;
+  font-size: var(--lol-title-size) !important;
+  font-weight: 700 !important;
+  line-height: 1.24 !important;
+  letter-spacing: -0.015em !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 2px 10px rgba(0, 0, 0, 0.78) !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-title span {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-subtitle {
+  font-family: var(--lol-font-sans) !important;
+  font-size: var(--lol-subtitle-size) !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  color: #e4ca8b !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-term {
+  font-family: var(--lol-font-sans) !important;
+  font-size: var(--lol-term-size) !important;
+  font-weight: 400 !important;
+  line-height: 1.3 !important;
+  color: #b6c4d4 !important;
+  margin: 2px 0 0 0 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* ==========================================================================
+   3. Optically Aligned Card Icons (Top-Right Controls, Mastery Pill, Footer)
+   ========================================================================== */
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button,
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button-bg {
+  position: absolute !important;
+  top: 10px !important;
+  right: 10px !important;
+  z-index: 8 !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 6px !important;
+  background: var(--lol-bg-glass) !important;
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--lol-border-medium) !important;
+  color: #f4f6f9 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  cursor: pointer !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease !important;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button:hover {
+  background: var(--lol-bg-elevated) !important;
+  border-color: var(--lol-gold-primary) !important;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button svg,
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button i {
+  color: #f4f6f9 !important;
+  fill: #f4f6f9 !important;
+  width: 15px !important;
+  height: 15px !important;
+  opacity: 1 !important;
+}
+
+.lol-card-picker-btn {
+  position: absolute;
+  top: 10px;
+  right: 44px;
+  z-index: 8;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--lol-bg-glass);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--lol-border-medium);
+  color: var(--lol-gold-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.lol-card-picker-btn:hover {
+  background: var(--lol-bg-elevated);
+  border-color: var(--lol-cyan);
+  color: var(--lol-cyan-bright);
+}
+
+.lol-card-picker-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  display: block;
+}
+
+.lol-card-top-badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 6;
+  pointer-events: none;
+  max-width: calc(100% - 92px);
+}
+
+.lol-mastery-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px 0 6px;
+  background: rgba(5, 12, 21, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--lol-tier-color, var(--lol-gold-border-strong));
+  border-radius: 6px;
+  color: var(--lol-tier-accent, #f5efe2);
+  font-family: var(--lol-font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.lol-mastery-badge svg {
+  width: 12px;
+  height: 12px;
+  fill: var(--lol-tier-color, var(--lol-gold-primary));
+  flex-shrink: 0;
+}
+
+.lol-mastery-grade {
+  font-weight: 700;
+  color: #ffffff;
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  padding-left: 5px;
+  margin-left: 1px;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__action-container {
+  position: relative !important;
+  z-index: 6 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-around !important;
+  height: var(--lol-action-h) !important;
+  min-height: var(--lol-action-h) !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  background: #08121f !important;
+  border-top: 1px solid var(--lol-border-subtle) !important;
+  box-sizing: border-box !important;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__action {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 34px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 6px !important;
+  color: #e6e0d4 !important;
+  opacity: 1 !important;
+  transition: color 0.15s ease, background-color 0.15s ease !important;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__action:hover {
+  color: var(--lol-cyan-bright) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__action svg,
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__action i {
+  color: currentColor !important;
+  fill: currentColor !important;
+  opacity: 1 !important;
+}
+
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__action-badge {
+  position: absolute !important;
+  top: 1px !important;
+  right: -2px !important;
+  min-width: 16px !important;
+  height: 16px !important;
+  line-height: 16px !important;
+  padding: 0 4px !important;
+  border-radius: 999px !important;
+  background: var(--lol-cyan) !important;
+  color: #04101a !important;
+  font-family: var(--lol-font-sans) !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  text-align: center !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* ==========================================================================
+   4. Champion & Skin Picker Modal
+   ========================================================================== */
+#lol-canvas-picker-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 8, 15, 0.8);
+  backdrop-filter: blur(6px);
+  font-family: var(--lol-font-sans);
+  color: var(--lol-text-primary);
+}
+
+.lol-picker-modal {
+  width: min(960px, 100%);
+  max-height: min(680px, 90vh);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, var(--lol-bg-surface) 0%, var(--lol-bg-void) 100%);
+  border: 1px solid var(--lol-gold-border-strong);
+  box-shadow: var(--lol-shadow-modal);
+  border-radius: 10px;
+  overflow: hidden;
+  animation: lolModalFadeIn 0.18s ease-out;
+}
+
+.lol-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 20px;
+  background: var(--lol-bg-client);
+  border-bottom: 1px solid var(--lol-border-subtle);
+}
+
+.lol-picker-title-wrap {
+  min-width: 0;
+}
+
+.lol-picker-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lol-gold-primary);
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.lol-picker-title {
+  margin: 0;
+  font-family: var(--lol-font-sans);
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lol-picker-close {
+  width: 32px;
+  height: 32px;
+  background: var(--lol-bg-surface);
+  border: 1px solid var(--lol-border-medium);
+  border-radius: 6px;
+  color: #f4f6f9;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.lol-picker-close:hover {
+  border-color: var(--lol-gold-primary);
+  background: var(--lol-bg-elevated);
+}
+
+.lol-picker-body {
+  display: grid;
+  grid-template-columns: 1fr 316px;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+@media (max-width: 780px) {
+  .lol-picker-body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+}
+
+.lol-picker-roster-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--lol-border-subtle);
+}
+
+.lol-picker-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--lol-border-subtle);
+  background: var(--lol-bg-client);
 }
 
 .lol-search-wrap {
   position: relative;
   display: flex;
   align-items: center;
-}
-
-.lol-search-icon {
-  position: absolute;
-  left: 10px;
-  width: 14px;
-  height: 14px;
-  color: var(--lol-gold-primary);
-  pointer-events: none;
+  flex: 1 1 160px;
 }
 
 .lol-search-input {
-  width: 220px;
+  width: 100%;
   height: 32px;
-  padding: 0 28px 0 30px !important;
+  padding: 0 11px !important;
   margin: 0 !important;
   background: var(--lol-bg-void) !important;
-  color: var(--lol-gold-bright) !important;
-  border: 1px solid var(--lol-gold-dark) !important;
-  border-radius: 2px !important;
+  color: #ffffff !important;
+  border: 1px solid var(--lol-border-medium) !important;
+  border-radius: 6px !important;
   font-size: 13px !important;
-  font-family: var(--lol-font-ui) !important;
+  font-family: var(--lol-font-sans) !important;
   outline: none !important;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .lol-search-input::placeholder {
@@ -109,634 +533,42 @@ html[data-lol-canvas-theme="active"] .ic-DashboardCard__box__container {
   box-shadow: 0 0 0 2px var(--lol-cyan-soft) !important;
 }
 
-.lol-search-clear {
-  position: absolute;
-  right: 6px;
-  width: 20px;
-  height: 20px;
-  border: none;
-  background: transparent;
-  color: var(--lol-text-muted);
-  cursor: pointer;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  padding: 0;
-}
-
-.lol-search-clear.visible {
-  display: inline-flex;
-}
-
-.lol-search-clear:hover {
-  color: var(--lol-gold-bright);
-}
-
 .lol-role-pills {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .lol-role-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 10px;
-  background: rgba(1, 10, 19, 0.8);
-  border: 1px solid rgba(120, 90, 40, 0.55);
-  border-radius: 2px;
+  height: 28px;
+  padding: 0 9px;
+  background: var(--lol-bg-void);
+  border: 1px solid var(--lol-border-subtle);
+  border-radius: 6px;
   color: var(--lol-text-secondary);
-  font-size: 11px;
+  font-family: var(--lol-font-sans);
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   cursor: pointer;
-  transition: all 0.16s ease;
-}
-
-.lol-role-pill svg {
-  width: 13px;
-  height: 13px;
-  fill: currentColor;
-  flex-shrink: 0;
+  transition: all 0.14s ease;
 }
 
 .lol-role-pill:hover {
-  border-color: var(--lol-gold-primary);
-  color: var(--lol-gold-bright);
-  background: rgba(200, 155, 60, 0.12);
+  border-color: var(--lol-border-medium);
+  color: #ffffff;
+  background: var(--lol-bg-elevated);
 }
 
 .lol-role-pill.active {
-  background: linear-gradient(180deg, rgba(200, 155, 60, 0.28), rgba(120, 90, 40, 0.2));
-  border-color: var(--lol-gold-primary);
-  color: var(--lol-gold-bright);
-  box-shadow: 0 0 10px rgba(200, 155, 60, 0.25);
-}
-
-.lol-term-select {
-  height: 32px !important;
-  padding: 0 26px 0 10px !important;
-  margin: 0 !important;
-  background-color: var(--lol-bg-void) !important;
-  color: var(--lol-gold-bright) !important;
-  border: 1px solid var(--lol-gold-dark) !important;
-  border-radius: 2px !important;
-  font-size: 12px !important;
-  font-family: var(--lol-font-ui) !important;
-  cursor: pointer;
-}
-
-.lol-term-select:focus {
-  border-color: var(--lol-gold-primary) !important;
-  outline: none !important;
-}
-
-.lol-roster-count {
-  font-family: var(--lol-font-display);
-  font-size: 11px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--lol-text-secondary);
-  padding: 0 6px;
-}
-
-.lol-toolbar-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  background: linear-gradient(180deg, #1e2328, #11161c);
-  border: 1px solid var(--lol-gold-primary);
-  border-radius: 2px;
-  color: var(--lol-gold-bright);
-  font-family: var(--lol-font-display);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-
-.lol-toolbar-btn:hover {
-  border-color: var(--lol-gold-bright);
-  background: linear-gradient(180deg, #2b323a, #171e26);
-  box-shadow: 0 0 12px rgba(200, 155, 60, 0.35);
-}
-
-.lol-empty-filter-banner {
-  width: 100%;
-  padding: 36px 20px;
-  text-align: center;
-  background: rgba(10, 22, 38, 0.72);
-  border: 1px dashed var(--lol-gold-border);
-  border-radius: 4px;
-  color: var(--lol-text-secondary);
-  font-family: var(--lol-font-display);
-  letter-spacing: 0.06em;
-}
-
-/* Non-destructive card hiding for filters (preserves React DOM nodes) */
-html[data-lol-canvas-theme="active"] .ic-DashboardCard.lol-card-hidden {
-  display: none !important;
-}
-
-/* ==========================================================================
-   3. Non-Destructive Champion Portrait Course Cards (.ic-DashboardCard)
-   ========================================================================== */
-html[data-lol-canvas-theme="active"] .ic-DashboardCard {
-  position: relative !important;
-  display: flex !important;
-  flex-direction: column !important;
-  width: 256px !important;
-  min-height: 396px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  background: var(--lol-bg-surface) !important;
-  border: 1px solid var(--lol-tier-color, var(--lol-gold-dark)) !important;
-  border-radius: 3px !important;
-  overflow: hidden !important;
-  box-shadow: var(--lol-shadow-card), inset 0 0 0 1px rgba(240, 230, 210, 0.08) !important;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.24s ease,
-              box-shadow 0.24s ease !important;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard:hover {
-  transform: translateY(-5px);
-  border-color: var(--lol-tier-accent, var(--lol-gold-bright)) !important;
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.78), 0 0 22px var(--lol-tier-glow, rgba(200, 155, 60, 0.4)) !important;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard.lol-lockin-flash {
-  animation: lolLockInShimmer 0.75s ease-out;
-}
-
-/* Top decorative Hextech accent bar matching rank/mastery tier */
-html[data-lol-canvas-theme="active"] .ic-DashboardCard::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, transparent 5%, var(--lol-tier-color, var(--lol-gold-primary)) 50%, transparent 95%);
-  z-index: 8;
-  pointer-events: none;
-}
-
-/* Header becomes the full-height portrait + title stack above the action footer */
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header {
-  position: relative !important;
-  flex: 1 1 auto !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: flex-end !important;
-  height: auto !important;
-  min-height: 344px !important;
-  background: transparent !important;
-  overflow: hidden !important;
-}
-
-/* Champion Loading Screen Artwork Layer (supports both Canvas underscore & hyphen classes) */
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header_hero,
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-hero {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  opacity: 1 !important;
-  background-color: var(--lol-bg-surface) !important;
-  background-image:
-    var(--lol-champ-art, none),
-    radial-gradient(circle at 50% 25%, #163252 0%, #06101c 75%) !important;
-  background-size: cover !important;
-  background-position: center 12% !important;
-  background-repeat: no-repeat !important;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease !important;
-  z-index: 1 !important;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard:hover .ic-DashboardCard__header_hero,
-html[data-lol-canvas-theme="active"] .ic-DashboardCard:hover .ic-DashboardCard__header-hero {
-  transform: scale(1.06);
-  filter: brightness(1.07);
-}
-
-/* Hide any Canvas-uploaded course thumbnail img inside header_hero without removing it from React */
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header_hero img,
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-hero img {
-  opacity: 0 !important;
-}
-
-/* Layered dark gradient vignette for guaranteed text legibility over bright skins */
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg,
-      rgba(1, 10, 19, 0.62) 0%,
-      rgba(1, 10, 19, 0.08) 24%,
-      rgba(1, 10, 19, 0.14) 48%,
-      rgba(1, 10, 19, 0.84) 76%,
-      rgba(1, 10, 19, 0.97) 100%
-    );
-}
-
-/* Course Card Title / Subtitle / Term Content Area */
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header_content,
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-content {
-  position: relative !important;
-  z-index: 4 !important;
-  margin-top: auto !important;
-  padding: 14px 14px 12px !important;
-  background: transparent !important;
-  box-sizing: border-box !important;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__link {
-  position: relative !important;
-  z-index: 4 !important;
-  display: block !important;
-  text-decoration: none !important;
-  color: inherit !important;
-  background: transparent !important;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__link:focus-visible {
-  outline: 2px solid var(--lol-cyan) !important;
-  outline-offset: 2px;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-title {
-  margin: 0 0 3px 0 !important;
-  font-family: var(--lol-font-display) !important;
-  font-size: 15px !important;
-  font-weight: 700 !important;
-  line-height: 1.28 !important;
-  letter-spacing: 0.03em !important;
-  color: var(--lol-gold-bright) !important;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95) !important;
-  display: -webkit-box !important;
-  -webkit-line-clamp: 2 !important;
-  -webkit-box-orient: vertical !important;
-  overflow: hidden !important;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-title span {
-  color: var(--lol-gold-bright) !important;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard:hover .ic-DashboardCard__header-title,
-html[data-lol-canvas-theme="active"] .ic-DashboardCard:hover .ic-DashboardCard__header-title span {
-  color: #ffffff !important;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-subtitle {
-  font-family: var(--lol-font-ui) !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  color: var(--lol-gold-primary) !important;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95) !important;
-  margin-top: 2px !important;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-term {
-  font-family: var(--lol-font-ui) !important;
-  font-size: 11px !important;
-  color: var(--lol-text-muted) !important;
-  margin-top: 2px !important;
-}
-
-/* Champion Name & Title Caption injected cleanly inside header_content */
-.lol-champ-caption {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 6px;
-  font-family: var(--lol-font-ui);
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--lol-cyan);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
-  pointer-events: none;
-}
-
-.lol-champ-caption-name {
-  font-weight: 700;
-  color: var(--lol-cyan);
-}
-
-.lol-champ-caption-sep {
-  color: var(--lol-gold-dark);
-}
-
-.lol-champ-caption-title {
-  color: var(--lol-text-secondary);
-  text-transform: none;
-  font-style: italic;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Native 3-dot Course Options Button (preserved 100% clickable) */
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button,
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button-bg {
-  position: absolute !important;
-  top: 10px !important;
-  right: 10px !important;
-  z-index: 7 !important;
-  width: 30px !important;
-  height: 30px !important;
-  border-radius: 3px !important;
-  background: rgba(1, 10, 19, 0.82) !important;
-  border: 1px solid var(--lol-gold-border) !important;
-  color: var(--lol-gold-bright) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 0 !important;
-  cursor: pointer !important;
-  transition: border-color 0.16s ease, background-color 0.16s ease !important;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button:hover {
-  background: rgba(15, 33, 54, 0.96) !important;
-  border-color: var(--lol-gold-primary) !important;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button svg,
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button i {
-  color: var(--lol-gold-bright) !important;
-  fill: var(--lol-gold-bright) !important;
-}
-
-/* Injected "Change Champion / Skin" Button beside native 3-dot menu */
-.lol-card-picker-btn {
-  position: absolute;
-  top: 10px;
-  right: 46px;
-  z-index: 7;
-  width: 30px;
-  height: 30px;
-  border-radius: 3px;
-  background: rgba(1, 10, 19, 0.82);
-  border: 1px solid var(--lol-gold-border);
-  color: var(--lol-gold-primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-
-.lol-card-picker-btn:hover {
-  background: rgba(15, 33, 54, 0.96);
+  background: var(--lol-cyan-soft);
   border-color: var(--lol-cyan);
-  color: var(--lol-cyan);
-  box-shadow: 0 0 10px rgba(10, 200, 185, 0.4);
-}
-
-.lol-card-picker-btn svg {
-  width: 15px;
-  height: 15px;
-  fill: currentColor;
-}
-
-/* Top-Left Mastery / Rank & Role Badges */
-.lol-card-top-badges {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 6;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
-  pointer-events: none;
-  max-width: calc(100% - 94px);
-}
-
-.lol-mastery-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 8px 3px 6px;
-  background: rgba(1, 10, 19, 0.86);
-  border: 1px solid var(--lol-tier-color, var(--lol-gold-primary));
-  border-radius: 2px;
-  color: var(--lol-tier-accent, var(--lol-gold-bright));
-  font-family: var(--lol-font-display);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(4px);
-}
-
-.lol-mastery-badge svg {
-  width: 13px;
-  height: 13px;
-  fill: var(--lol-tier-color, var(--lol-gold-primary));
-  flex-shrink: 0;
-}
-
-.lol-mastery-grade {
-  font-family: var(--lol-font-ui);
-  font-weight: 700;
-  color: #ffffff;
-  border-left: 1px solid rgba(240, 230, 210, 0.25);
-  padding-left: 5px;
-  margin-left: 2px;
-}
-
-.lol-role-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 7px;
-  background: rgba(1, 10, 19, 0.78);
-  border: 1px solid rgba(200, 155, 60, 0.35);
-  border-radius: 2px;
-  color: var(--lol-text-secondary);
-  font-family: var(--lol-font-ui);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* Native Quick-Action Footer Bar (Announcements, Assignments, Discussions, Files) */
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__action-container {
-  position: relative !important;
-  z-index: 5 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-around !important;
-  min-height: 44px !important;
-  margin: 0 !important;
-  padding: 4px 10px !important;
-  background: rgba(1, 10, 19, 0.95) !important;
-  border-top: 1px solid rgba(200, 155, 60, 0.32) !important;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__action {
-  color: var(--lol-text-secondary) !important;
-  transition: color 0.16s ease, transform 0.16s ease !important;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__action:hover {
-  color: var(--lol-cyan) !important;
-  transform: translateY(-1px);
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__action svg,
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__action i {
-  color: currentColor !important;
-  fill: currentColor !important;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__action-badge {
-  background: var(--lol-cyan) !important;
-  color: #010a13 !important;
-  font-weight: 800 !important;
-  box-shadow: 0 0 8px rgba(10, 200, 185, 0.65) !important;
-}
-
-/* ==========================================================================
-   4. League Client Champion & Skin Picker Modal
-   ========================================================================== */
-#lol-canvas-picker-root {
-  position: fixed;
-  inset: 0;
-  z-index: 2147483000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(1, 7, 14, 0.82);
-  backdrop-filter: blur(6px);
-  font-family: var(--lol-font-ui);
-  color: var(--lol-text-primary);
-}
-
-.lol-picker-modal {
-  width: min(940px, 100%);
-  max-height: min(680px, 92vh);
-  display: flex;
-  flex-direction: column;
-  background: linear-gradient(180deg, #0b1829 0%, #050d17 100%);
-  border: 1px solid var(--lol-gold-primary);
-  box-shadow: var(--lol-shadow-modal), 0 0 28px rgba(200, 155, 60, 0.22);
-  border-radius: 3px;
-  overflow: hidden;
-  animation: lolModalFadeIn 0.2s ease-out;
-}
-
-.lol-picker-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 20px;
-  background: linear-gradient(90deg, rgba(200, 155, 60, 0.14), rgba(6, 16, 28, 0.95));
-  border-bottom: 1px solid var(--lol-gold-border);
-}
-
-.lol-picker-title-wrap {
-  min-width: 0;
-}
-
-.lol-picker-eyebrow {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--lol-cyan);
-  font-weight: 700;
-  margin-bottom: 2px;
-}
-
-.lol-picker-title {
-  margin: 0;
-  font-family: var(--lol-font-display);
-  font-size: 18px;
-  color: var(--lol-gold-bright);
-  letter-spacing: 0.05em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.lol-picker-close {
-  width: 32px;
-  height: 32px;
-  background: rgba(1, 10, 19, 0.8);
-  border: 1px solid var(--lol-gold-dark);
-  border-radius: 2px;
-  color: var(--lol-gold-bright);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.lol-picker-close:hover {
-  border-color: var(--lol-gold-primary);
-  background: rgba(200, 155, 60, 0.18);
-}
-
-.lol-picker-body {
-  display: grid;
-  grid-template-columns: 1fr 290px;
-  min-height: 0;
-  flex: 1 1 auto;
-  overflow: hidden;
-}
-
-@media (max-width: 760px) {
-  .lol-picker-body {
-    grid-template-columns: 1fr;
-    overflow-y: auto;
-  }
-}
-
-.lol-picker-roster-pane {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  border-right: 1px solid var(--lol-gold-border);
-}
-
-.lol-picker-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 12px 16px;
-  border-bottom: 1px solid rgba(200, 155, 60, 0.2);
-  background: rgba(1, 10, 19, 0.55);
-}
-
-.lol-picker-controls .lol-search-input {
-  width: 190px;
-  flex: 1 1 160px;
+  color: var(--lol-cyan-bright);
 }
 
 .lol-picker-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 9px;
   padding: 14px 16px;
   overflow-y: auto;
   align-content: start;
@@ -748,32 +580,32 @@ html[data-lol-canvas-theme="active"] .ic-DashboardCard__action-badge {
   align-items: center;
   gap: 5px;
   padding: 5px;
-  background: rgba(10, 22, 38, 0.65);
-  border: 1px solid rgba(120, 90, 40, 0.45);
-  border-radius: 2px;
+  background: var(--lol-bg-client);
+  border: 1px solid var(--lol-border-subtle);
+  border-radius: 6px;
   cursor: pointer;
   color: var(--lol-text-secondary);
-  transition: all 0.15s ease;
+  transition: all 0.14s ease;
 }
 
 .lol-champ-tile:hover {
-  border-color: var(--lol-gold-primary);
-  color: var(--lol-gold-bright);
-  transform: translateY(-2px);
+  border-color: var(--lol-gold-border-strong);
+  background: var(--lol-bg-elevated);
+  color: #ffffff;
+  transform: translateY(-1px);
 }
 
 .lol-champ-tile.selected {
   border-color: var(--lol-cyan);
-  background: rgba(10, 200, 185, 0.14);
+  background: var(--lol-cyan-soft);
   color: #ffffff;
-  box-shadow: 0 0 12px rgba(10, 200, 185, 0.35);
 }
 
 .lol-champ-tile img {
-  width: 60px;
-  height: 60px;
+  width: 58px;
+  height: 58px;
   object-fit: cover;
-  border: 1px solid rgba(200, 155, 60, 0.4);
+  border-radius: 4px;
   background: var(--lol-bg-void);
   display: block;
 }
@@ -788,12 +620,12 @@ html[data-lol-canvas-theme="active"] .ic-DashboardCard__action-badge {
   width: 100%;
 }
 
-/* Preview + Skin Selector Right Pane */
+/* Right Preview & Skin Selection Pane */
 .lol-picker-preview-pane {
   display: flex;
   flex-direction: column;
-  padding: 14px 16px;
-  background: rgba(2, 10, 19, 0.72);
+  padding: 16px;
+  background: var(--lol-bg-client);
   min-height: 0;
   overflow-y: auto;
 }
@@ -801,47 +633,46 @@ html[data-lol-canvas-theme="active"] .ic-DashboardCard__action-badge {
 .lol-preview-frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 308 / 420;
-  max-height: 310px;
-  border: 1px solid var(--lol-gold-primary);
-  border-radius: 2px;
+  height: 256px;
+  border: 1px solid var(--lol-gold-border);
+  border-radius: 8px;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 25%, #163252, #040c16);
-  margin-bottom: 12px;
+  background: radial-gradient(circle at 50% 25%, var(--lol-bg-elevated), var(--lol-bg-void));
+  margin-bottom: 14px;
+  flex-shrink: 0;
 }
 
 .lol-preview-frame img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 12%;
+  object-position: center 18%;
   display: block;
 }
 
 .lol-preview-overlay {
   position: absolute;
   inset: auto 0 0 0;
-  padding: 24px 12px 10px;
-  background: linear-gradient(180deg, transparent, rgba(1, 10, 19, 0.94) 75%);
+  padding: 26px 12px 10px;
+  background: linear-gradient(180deg, transparent, rgba(5, 12, 21, 0.96) 74%);
 }
 
 .lol-preview-champ-name {
-  font-family: var(--lol-font-display);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
-  color: var(--lol-gold-bright);
+  color: #ffffff;
 }
 
 .lol-preview-champ-title {
   font-size: 12px;
   color: var(--lol-text-secondary);
-  font-style: italic;
+  margin-top: 2px;
 }
 
 .lol-skin-heading {
-  font-family: var(--lol-font-display);
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--lol-gold-primary);
   margin: 0 0 8px 0;
@@ -851,32 +682,35 @@ html[data-lol-canvas-theme="active"] .ic-DashboardCard__action-badge {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  max-height: 130px;
   overflow-y: auto;
   padding-right: 4px;
 }
 
 .lol-skin-chip {
-  padding: 5px 9px;
-  background: rgba(10, 22, 38, 0.9);
-  border: 1px solid rgba(120, 90, 40, 0.55);
-  border-radius: 2px;
+  padding: 5px 10px;
+  background: var(--lol-bg-surface);
+  border: 1px solid var(--lol-border-subtle);
+  border-radius: 6px;
   color: var(--lol-text-secondary);
-  font-size: 11px;
+  font-family: var(--lol-font-sans);
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.14s ease;
   text-align: left;
 }
 
 .lol-skin-chip:hover {
-  border-color: var(--lol-gold-primary);
-  color: var(--lol-gold-bright);
+  border-color: var(--lol-gold-border-strong);
+  background: var(--lol-bg-elevated);
+  color: #ffffff;
 }
 
 .lol-skin-chip.selected {
   border-color: var(--lol-cyan);
-  background: rgba(10, 200, 185, 0.16);
+  background: var(--lol-cyan-soft);
   color: #ffffff;
+  font-weight: 600;
 }
 
 .lol-picker-footer {
@@ -885,49 +719,44 @@ html[data-lol-canvas-theme="active"] .ic-DashboardCard__action-badge {
   justify-content: space-between;
   gap: 12px;
   padding: 12px 20px;
-  background: rgba(1, 10, 19, 0.92);
-  border-top: 1px solid var(--lol-gold-border);
+  background: var(--lol-bg-void);
+  border-top: 1px solid var(--lol-border-subtle);
 }
 
 .lol-btn-secondary {
   height: 36px;
   padding: 0 14px;
-  background: transparent;
-  border: 1px solid var(--lol-gold-dark);
-  border-radius: 2px;
+  background: var(--lol-bg-surface);
+  border: 1px solid var(--lol-border-medium);
+  border-radius: 6px;
   color: var(--lol-text-secondary);
-  font-family: var(--lol-font-display);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--lol-font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .lol-btn-secondary:hover {
-  border-color: var(--lol-gold-primary);
-  color: var(--lol-gold-bright);
+  border-color: var(--lol-gold-border-strong);
+  color: #ffffff;
 }
 
 .lol-btn-lockin {
-  height: 38px;
-  padding: 0 26px;
-  background: linear-gradient(180deg, #163b47 0%, #0b2430 100%);
-  border: 1px solid var(--lol-cyan);
-  border-radius: 2px;
-  color: #e6fffe;
-  font-family: var(--lol-font-display);
+  height: 36px;
+  padding: 0 24px;
+  background: var(--lol-cyan);
+  border: 1px solid var(--lol-cyan-bright);
+  border-radius: 6px;
+  color: #04101a;
+  font-family: var(--lol-font-sans);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   cursor: pointer;
-  box-shadow: 0 0 14px rgba(10, 200, 185, 0.3);
-  transition: all 0.18s ease;
+  transition: filter 0.15s ease, transform 0.15s ease;
 }
 
 .lol-btn-lockin:hover {
-  background: linear-gradient(180deg, #1c4e5e 0%, #0e3140 100%);
-  box-shadow: 0 0 22px rgba(10, 200, 185, 0.6);
-  color: #ffffff;
+  filter: brightness(1.08);
+  transform: translateY(-1px);
 }

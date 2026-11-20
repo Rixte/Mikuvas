@@ -1,15 +1,14 @@
 # Hextech Canvas — League of Legends Champion Gallery for Canvas LMS
 
-A lightweight, cross-browser **Chrome & Firefox (Manifest V3)** extension that transforms your Canvas LMS Dashboard into a **League of Legends Champion Collection Gallery** and applies a cohesive **Hextech dark-gold theme** across all Canvas pages — without losing any native Canvas functionality or information.
+A sleek, lightweight, cross-browser **Chrome & Firefox (Manifest V3)** extension that turns your Canvas LMS Dashboard into a **League of Legends Champion Gallery** with a comprehensive, zero-flash dark Hextech theme across every Canvas tab — without losing any native Canvas functionality.
 
 ## Key Features
-- **Zero Lost Functionality**: Enhances Canvas's `.ic-DashboardCard` elements non-destructively in place. Native course links, drag-and-drop card reordering, 3-dot course option menus (color, nickname, move), quick-action shortcuts with unread badges, To-Do/Coming Up sidebars, and Rich Content Editors remain 100% intact.
-- **Live Riot Data Dragon Integration**: Automatically fetches the latest League of Legends champion roster, loading-screen portraits, square icons, and full skin catalogs with 24-hour local caching and an offline fallback roster.
-- **Custom Champion & Skin Picker**: Click the crest button on any course card to search all champions, filter by role, preview skins live, and lock in your pick.
-- **Mastery & Grade Rank Crests**: Reads your active course grades via Canvas's same-origin API (nothing leaves your browser) to theme card borders and Mastery badges from Silver through Challenger, falling back cleanly to classic Mastery Gold when grades are hidden.
-- **LoL Client Gallery Filter & Search Bar**: Filter courses live by course title, code, champion name, role (`Fighter`, `Mage`, `Assassin`, `Marksman`, `Support`, `Tank`), or academic term — plus a one-click **Shuffle Defaults** button.
-- **Full-Canvas Hextech Theme & Instant Toggle**: Themes Global Navigation, Course Navigation, Modules, Assignments, Discussions, and Grades — toggleable ON/OFF instantaneously from the extension popup.
-- **Custom University Canvas Domains**: Works automatically on `*.instructure.com` and lets you add custom Canvas URLs (e.g., `canvas.university.edu`) right from the popup.
+- **Zero Lost Functionality**: Enhances Canvas's `.ic-DashboardCard` nodes non-destructively in place. Native course links, drag-and-drop card reordering, 3-dot course option menus, quick-action shortcuts with unread badges, To-Do/Coming Up sidebars, and Rich Content Editors remain 100% intact.
+- **Zero White Flash on Page Load (`document_start`)**: All theme stylesheets and an early `MutationObserver` run at `document_start`, darkening backgrounds, sidebars, SVG loading skeletons, and cached champion card artwork before the first frame paints.
+- **Full-Canvas Multi-Tab Dark Theme + Reversible Contrast Guard**: Covers Dashboard, Courses tray, Calendar, Inbox, Modules, Assignments, Quizzes, Discussions (v1 & v2), Grades, Syllabus, Pages, Files, and Outcomes — backed by a safe runtime Contrast Guard that upgrades leftover white containers and near-black inline text and reverts cleanly when toggled OFF.
+- **Native Canvas Card Proportions (`262×262`)**: Matches Canvas's exact card footprint by default with face-centered square champion artwork and bold, prominent **Course Names** — plus optional **Compact** and **Tall Portrait** sizes in the popup.
+- **Clean Champion & Skin Picker**: Click the top-right artwork icon on any card to choose any League of Legends champion and full-bleed skin (live via Riot Data Dragon & CommunityDragon).
+- **Saved Champion Presets & Custom Canvas Domains**: Save/load custom course→champion presets and enable any custom HTTPS university Canvas domain directly from the popup.
 
 ## Build & Test
 
@@ -29,9 +28,9 @@ npm test
 1. Run `npm run build`.
 2. Open `chrome://extensions`.
 3. Enable **Developer mode** (top right).
-4. Click **Load unpacked** and select `dist/chrome`.
+4. Click **Load unpacked** and select `dist/chrome` (or click **Reload** if updating).
 
 ### Mozilla Firefox (128+)
 1. Run `npm run build`.
 2. Open `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on...** and select `dist/firefox/manifest.json`.
+3. Click **Load Temporary Add-on...** and select `dist/firefox/manifest.json` (or click **Reload** if updating).

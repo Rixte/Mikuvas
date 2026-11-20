@@ -7,11 +7,13 @@
     enabled: true,
     themeSubpages: true,
     showMasteryBadges: true,
-    showFilterBar: true,
+    cardSize: 'canvas', // 'compact' | 'canvas' (native 262x262) | 'portrait'
     shuffleSeed: 0
   };
 
+  const CARD_SIZES = ['compact', 'canvas', 'portrait'];
   const ROLE_LIST = ['All', 'Fighter', 'Mage', 'Assassin', 'Marksman', 'Support', 'Tank'];
+  const CDRAGON_BASE = 'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default';
 
   /**
    * Deterministic FNV-1a 32-bit hash for stable course-to-champion assignment.
@@ -58,8 +60,8 @@
         tier: 'Mastery',
         shortLabel: 'M7',
         color: '#C89B3C',
-        accent: '#F0E6D2',
-        glow: 'rgba(200, 155, 60, 0.45)',
+        accent: '#F5EFE2',
+        glow: 'rgba(200, 155, 60, 0.38)',
         hasScore: false
       };
     }
@@ -69,8 +71,8 @@
         tier: 'Challenger',
         shortLabel: 'CHALL',
         color: '#F4C874',
-        accent: '#0AC8B9',
-        glow: 'rgba(10, 200, 185, 0.55)',
+        accent: '#5BF2E5',
+        glow: 'rgba(20, 217, 202, 0.45)',
         hasScore: true
       };
     }
@@ -78,9 +80,9 @@
       return {
         tier: 'Grandmaster',
         shortLabel: 'GM',
-        color: '#E05252',
-        accent: '#F4C874',
-        glow: 'rgba(224, 82, 82, 0.5)',
+        color: '#EB5E67',
+        accent: '#FFE3B0',
+        glow: 'rgba(229, 69, 80, 0.42)',
         hasScore: true
       };
     }
@@ -88,9 +90,9 @@
       return {
         tier: 'Diamond',
         shortLabel: 'DIA',
-        color: '#5783E8',
-        accent: '#9BD4FF',
-        glow: 'rgba(87, 131, 232, 0.5)',
+        color: '#6B96F5',
+        accent: '#C4E4FF',
+        glow: 'rgba(107, 150, 245, 0.42)',
         hasScore: true
       };
     }
@@ -98,9 +100,9 @@
       return {
         tier: 'Emerald',
         shortLabel: 'EMER',
-        color: '#00C48C',
-        accent: '#A6F7DF',
-        glow: 'rgba(0, 196, 140, 0.48)',
+        color: '#1BD49B',
+        accent: '#C6FFE9',
+        glow: 'rgba(27, 212, 155, 0.4)',
         hasScore: true
       };
     }
@@ -108,25 +110,22 @@
       return {
         tier: 'Gold',
         shortLabel: 'GOLD',
-        color: '#C89B3C',
-        accent: '#F0E6D2',
-        glow: 'rgba(200, 155, 60, 0.48)',
+        color: '#E0B454',
+        accent: '#FAF6EC',
+        glow: 'rgba(224, 180, 84, 0.4)',
         hasScore: true
       };
     }
     return {
       tier: 'Silver',
       shortLabel: 'SILV',
-      color: '#93A8B8',
-      accent: '#DCE6EE',
-      glow: 'rgba(147, 168, 184, 0.4)',
+      color: '#A5BACB',
+      accent: '#EBF3FA',
+      glow: 'rgba(165, 186, 203, 0.35)',
       hasScore: true
     };
   }
 
-  /**
-   * Formats a Canvas score + optional letter grade for compact pill display.
-   */
   function formatGradeBadge(score, letterGrade) {
     const hasNum = typeof score === 'number' && Number.isFinite(score);
     const numStr = hasNum ? `${Math.round(score * 10) / 10}%` : '';
@@ -135,10 +134,6 @@
     return numStr || letterStr || '';
   }
 
-  /**
-   * Canvas prepends "while(1);" to JSON API responses to prevent XSSI.
-   * Strip it safely before parsing.
-   */
   function parseCanvasJson(rawText) {
     if (typeof rawText !== 'string') return null;
     const cleaned = rawText.replace(/^\s*while\s*\(\s*1\s*\)\s*;\s*/i, '').trim();
@@ -146,47 +141,6 @@
     return JSON.parse(cleaned);
   }
 
-  /**
-   * Checks whether a dashboard card matches the active gallery search/role/term filters.
-   */
-  function matchesGalleryFilter(cardMeta, filterState) {
-    if (!cardMeta) return true;
-    const query = (filterState?.query || '').trim().toLowerCase();
-    const role = filterState?.role || 'All';
-    const term = filterState?.term || 'All';
-
-    if (role !== 'All') {
-      const tags = Array.isArray(cardMeta.championTags) ? cardMeta.championTags : [];
-      if (!tags.includes(role)) return false;
-    }
-
-    if (term !== 'All') {
-      if ((cardMeta.term || '').trim() !== term) return false;
-    }
-
-    if (query) {
-      const haystack = [
-        cardMeta.courseTitle,
-        cardMeta.courseSubtitle,
-        cardMeta.term,
-        cardMeta.championName,
-        cardMeta.championTitle,
-        ...(Array.isArray(cardMeta.championTags) ? cardMeta.championTags : [])
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
-
-      if (!haystack.includes(query)) return false;
-    }
-
-    return true;
-  }
-
-  /**
-   * Normalizes user-supplied custom Canvas domain input into a valid MV3 match pattern
-   * like "https://canvas.university.edu/*". Returns null if invalid.
-   */
   function normalizeCustomOrigin(input) {
     if (typeof input !== 'string') return null;
     let raw = input.trim();
@@ -198,19 +152,35 @@
 
     try {
       const url = new URL(raw);
-      if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
-      if (!url.hostname || !url.hostname.includes('.')) return null;
-      // Enforce https match pattern for optional_host_permissions ("https://*/*")
       if (url.protocol !== 'https:') return null;
+      if (!url.hostname || !url.hostname.includes('.')) return null;
       return `https://${url.hostname.toLowerCase()}/*`;
     } catch {
       return null;
     }
   }
 
-  /**
-   * Data Dragon URL builders.
-   */
+  function resolveCdragonAssetUrl(internalPath) {
+    if (!internalPath || typeof internalPath !== 'string') return '';
+    if (/^https?:\/\//i.test(internalPath)) return internalPath;
+    const stripped = internalPath
+      .trim()
+      .replace(/^\/?lol-game-data\/assets\//i, '')
+      .replace(/^\/+/, '')
+      .toLowerCase();
+    if (!stripped) return '';
+    return `${CDRAGON_BASE}/${stripped}`;
+  }
+
+  function getDefaultTileUrl(champKey, skinNum = 0, champId = '') {
+    const numKey = Number(champKey);
+    if (Number.isFinite(numKey) && numKey > 0) {
+      const skinId = numKey * 1000 + (Number(skinNum) || 0);
+      return `${CDRAGON_BASE}/v1/champion-tiles/${numKey}/${skinId}.jpg`;
+    }
+    return champId ? getSplashArtUrl(champId, skinNum) : '';
+  }
+
   function getLoadingArtUrl(champId, skinNum = 0) {
     return `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${encodeURIComponent(champId)}_${Number(skinNum) || 0}.jpg`;
   }
@@ -224,17 +194,11 @@
     return `https://ddragon.leagueoflegends.com/cdn/${encodeURIComponent(v)}/img/champion/${encodeURIComponent(champId)}.png`;
   }
 
-  /**
-   * Format Riot's lowercase champion titles ("the nine-tailed fox" -> "The Nine-Tailed Fox").
-   */
   function formatChampionTitle(title) {
     if (!title) return '';
     return title.charAt(0).toUpperCase() + title.slice(1);
   }
 
-  /**
-   * Extract numeric Canvas course ID from a course href like "/courses/12345".
-   */
   function extractCourseIdFromHref(href) {
     if (!href) return null;
     const match = String(href).match(/\/courses\/(\d+)/);
@@ -243,14 +207,16 @@
 
   root.utils = {
     DEFAULT_SETTINGS,
+    CARD_SIZES,
     ROLE_LIST,
     hashString,
     assignDefaultChampion,
     getRankTierFromScore,
     formatGradeBadge,
     parseCanvasJson,
-    matchesGalleryFilter,
     normalizeCustomOrigin,
+    resolveCdragonAssetUrl,
+    getDefaultTileUrl,
     getLoadingArtUrl,
     getSplashArtUrl,
     getSquareIconUrl,
