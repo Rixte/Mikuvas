@@ -10,6 +10,10 @@
   const CHAMPION_SELECT_ICON_PATH =
     'M12 2L4.5 5.4V11.2C4.5 16.3 7.8 20.6 12 22.5C16.2 20.6 19.5 16.3 19.5 11.2V5.4L12 2ZM12 5.4L16.3 7.5L15.1 13.6L12 15.8L8.9 13.6L7.7 7.5L12 5.4ZM12 7.8L10 9.1L10.7 12.2L12 13.1L13.3 12.2L14 9.1L12 7.8ZM9.6 16.2L12 17.9L14.4 16.2L12 19.8L9.6 16.2Z';
 
+  // Crisp League Client Hextech Options Cog icon (proxies clicks to Canvas's native course menu)
+  const COURSE_OPTIONS_ICON_PATH =
+    'M19.43 12.98C19.47 12.66 19.5 12.34 19.5 12C19.5 11.66 19.47 11.34 19.43 11.02L21.54 9.37C21.73 9.22 21.78 8.95 21.66 8.73L19.66 5.27C19.54 5.05 19.27 4.97 19.05 5.05L16.56 6.05C16.04 5.65 15.48 5.32 14.87 5.07L14.49 2.42C14.46 2.18 14.25 2 14 2H10C9.75 2 9.54 2.18 9.51 2.42L9.13 5.07C8.52 5.32 7.96 5.66 7.44 6.05L4.95 5.05C4.72 4.96 4.46 5.05 4.34 5.27L2.34 8.73C2.21 8.95 2.27 9.22 2.46 9.37L4.57 11.02C4.53 11.34 4.5 11.67 4.5 12C4.5 12.33 4.53 12.66 4.57 12.98L2.46 14.63C2.27 14.78 2.22 15.05 2.34 15.27L4.34 18.73C4.46 18.95 4.73 19.03 4.95 18.95L7.44 17.95C7.96 18.35 8.52 18.68 9.13 18.93L9.51 21.58C9.54 21.82 9.75 22 10 22H14C14.25 22 14.46 21.82 14.49 21.58L14.87 18.93C15.48 18.68 16.04 18.34 16.56 17.95L19.05 18.95C19.28 19.04 19.54 18.95 19.66 18.73L21.66 15.27C21.78 15.05 21.73 14.78 21.54 14.63L19.43 12.98ZM12 15.5C10.07 15.5 8.5 13.93 8.5 12C8.5 10.07 10.07 8.5 12 8.5C13.93 8.5 15.5 10.07 15.5 12C15.5 13.93 13.93 15.5 12 15.5Z';
+
   function makeSvgIcon(pathD, viewBox = '0 0 24 24') {
     const svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('viewBox', viewBox);
@@ -17,27 +21,6 @@
     const path = document.createElementNS(SVG_NS, 'path');
     path.setAttribute('d', pathD);
     svg.appendChild(path);
-    return svg;
-  }
-
-  /**
-   * Builds a crisp, dead-center vertical three-dot ellipsis SVG so Canvas's native
-   * 3-dot course menu button matches the exact optical weight & alignment of our
-   * Champion Select button across Compact, Canvas Default, and Tall Portrait sizes.
-   */
-  function makeCleanMoreDotsSvg() {
-    const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('data-lol-canvas', 'more-dots');
-    svg.classList.add('lol-more-dots-icon');
-    for (const cy of [5.5, 12, 18.5]) {
-      const circle = document.createElementNS(SVG_NS, 'circle');
-      circle.setAttribute('cx', '12');
-      circle.setAttribute('cy', String(cy));
-      circle.setAttribute('r', '2.1');
-      svg.appendChild(circle);
-    }
     return svg;
   }
 
@@ -50,7 +33,6 @@
     svg.setAttribute('aria-hidden', 'true');
     svg.classList.add('lol-mastery-crest');
 
-    // Gold winged shield crest
     const wings = document.createElementNS(SVG_NS, 'path');
     wings.setAttribute(
       'd',
@@ -58,7 +40,6 @@
     );
     wings.setAttribute('fill', wingColor || '#d4aa52');
 
-    // Center Mastery crystal diamond (cyan M7, purple M6, crimson M5, gold M4, etc.)
     const gem = document.createElementNS(SVG_NS, 'path');
     gem.setAttribute('d', 'M12 7.2L15.2 11.8L12 16.4L8.8 11.8L12 7.2Z');
     gem.setAttribute('fill', gemColor || '#1ce8dc');
@@ -68,28 +49,31 @@
   }
 
   /**
-   * Non-destructively normalizes Canvas's native 3-dot options button glyph so it
-   * never mis-scales or drifts off-center when switching card sizes.
+   * Mounts a crisp custom Hextech Options button directly over Canvas's hidden
+   * native 3-dot button, delegating clicks to Canvas's native React handler so
+   * Course Nickname, Color, and Move menus open in the exact right position.
    */
-  function polishNativeMoreButton(cardEl) {
-    const moreBtn = cardEl.querySelector('.ic-DashboardCard__header-button');
-    if (!moreBtn || moreBtn.querySelector('[data-lol-canvas="more-dots"]')) return;
+  function ensureCustomMoreButton(headerEl, cardEl, courseTitle) {
+    const nativeBtn = cardEl.querySelector('.ic-DashboardCard__header-button');
+    if (!nativeBtn) return;
 
-    // Hide Canvas's internal icon/text nodes non-destructively (keeps React click handler intact)
-    for (const child of moreBtn.querySelectorAll('svg:not([data-lol-canvas="more-dots"]), i')) {
-      child.setAttribute('data-lol-orig-icon-hidden', '1');
-    }
-    for (const node of Array.from(moreBtn.childNodes)) {
-      if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
-        const wrap = document.createElement('span');
-        wrap.setAttribute('data-lol-orig-text-wrap', '1');
-        wrap.setAttribute('data-lol-orig-icon-hidden', '1');
-        wrap.textContent = node.textContent;
-        moreBtn.replaceChild(wrap, node);
-      }
+    let customMoreBtn = headerEl.querySelector('[data-lol-canvas="more-btn"]');
+    if (!customMoreBtn) {
+      customMoreBtn = document.createElement('button');
+      customMoreBtn.type = 'button';
+      customMoreBtn.className = 'lol-card-more-btn';
+      customMoreBtn.setAttribute('data-lol-canvas', 'more-btn');
+      customMoreBtn.setAttribute('aria-label', `Course options for ${courseTitle}`);
+      customMoreBtn.title = 'Course Options';
+      customMoreBtn.appendChild(makeSvgIcon(COURSE_OPTIONS_ICON_PATH));
+      headerEl.appendChild(customMoreBtn);
     }
 
-    moreBtn.appendChild(makeCleanMoreDotsSvg());
+    customMoreBtn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      nativeBtn.click();
+    };
   }
 
   function getCardCourseMetadata(cardEl, fallbackIdx) {
@@ -189,8 +173,8 @@
 
       const headerEl = card.querySelector('.ic-DashboardCard__header') || card;
 
-      // Ensure native 3-dot menu icon is optically centered & properly scaled
-      polishNativeMoreButton(card);
+      // Mount our clean twin Course Options button proxying Canvas's native menu
+      ensureCustomMoreButton(headerEl, card, meta.courseTitle);
 
       // 1. Togglable Champion Mastery Grade Badge (top-left, only shown when course has a grade)
       const gradeInfo = gradesMap?.get(meta.courseId) || null;
@@ -273,12 +257,6 @@
     picker.closePicker();
     for (const el of document.querySelectorAll('[data-lol-canvas]')) {
       el.remove();
-    }
-    for (const wrap of document.querySelectorAll('.ic-DashboardCard__header-button [data-lol-orig-text-wrap]')) {
-      wrap.replaceWith(document.createTextNode(wrap.textContent || ''));
-    }
-    for (const orig of document.querySelectorAll('.ic-DashboardCard__header-button [data-lol-orig-icon-hidden]')) {
-      orig.removeAttribute('data-lol-orig-icon-hidden');
     }
     for (const card of document.querySelectorAll('.ic-DashboardCard')) {
       card.style.removeProperty('--lol-champ-art');

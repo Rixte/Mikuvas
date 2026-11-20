@@ -224,78 +224,28 @@ html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-term {
    3. Optically Aligned Card Controls & League Custom Icons
    ========================================================================== */
 
-/* Native 3-dot Course Options Button (pixel-perfect symmetry with Champion Select) */
+/* Keep Canvas's native 3-dot button invisibly anchored in place so its React
+   options popover always positions accurately beneath our custom options button. */
 html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button {
   position: absolute !important;
   top: var(--lol-ctrl-offset) !important;
   right: var(--lol-ctrl-offset) !important;
-  z-index: 8 !important;
   width: var(--lol-ctrl-size) !important;
   height: var(--lol-ctrl-size) !important;
   min-width: var(--lol-ctrl-size) !important;
   min-height: var(--lol-ctrl-size) !important;
-  border-radius: 6px !important;
-  background: var(--lol-bg-glass) !important;
-  backdrop-filter: blur(6px);
-  border: 1px solid var(--lol-border-medium) !important;
-  color: #f4f6f9 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  box-sizing: border-box !important;
-  overflow: hidden !important;
-  font-size: 0 !important;
-  line-height: 0 !important;
-  cursor: pointer !important;
-  transition: background-color 0.16s ease, border-color 0.16s ease !important;
-}
-
-/* Hide Canvas's native circle backdrop and keep screenreader labels hidden */
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button-bg {
-  display: none !important;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button .screenreader-only,
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button .sr-only {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
-  white-space: nowrap !important;
-  border: 0 !important;
-}
-
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button:hover {
-  background: var(--lol-bg-elevated) !important;
-  border-color: var(--lol-gold-primary) !important;
-}
-
-/* Mathematically dead-center the 3-dot icon regardless of any hidden React spans */
-html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button svg.lol-more-dots-icon {
-  position: absolute !important;
-  top: 50% !important;
-  left: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  color: #f4f6f9 !important;
-  fill: #f4f6f9 !important;
-  width: var(--lol-ctrl-icon-size) !important;
-  height: var(--lol-ctrl-icon-size) !important;
-  display: block !important;
-  margin: 0 !important;
+  opacity: 0 !important;
   pointer-events: none !important;
-  opacity: 1 !important;
+  z-index: 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
-/* Paired Champion Select Button */
+/* Twin Custom Top-Right Buttons: Course Options (right) + Champion Select (left) */
+.lol-card-more-btn,
 .lol-card-picker-btn {
   position: absolute;
   top: var(--lol-ctrl-offset);
-  right: calc(var(--lol-ctrl-offset) + var(--lol-ctrl-size) + var(--lol-ctrl-gap));
   z-index: 8;
   width: var(--lol-ctrl-size);
   height: var(--lol-ctrl-size);
@@ -303,7 +253,6 @@ html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button svg.lol-mo
   background: var(--lol-bg-glass);
   backdrop-filter: blur(6px);
   border: 1px solid var(--lol-border-medium);
-  color: var(--lol-gold-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -314,17 +263,35 @@ html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button svg.lol-mo
   transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
+.lol-card-more-btn {
+  right: var(--lol-ctrl-offset);
+  color: #f0ebe0;
+}
+
+.lol-card-more-btn:hover {
+  background: var(--lol-bg-elevated);
+  border-color: var(--lol-gold-primary);
+  color: #ffffff;
+}
+
+.lol-card-picker-btn {
+  right: calc(var(--lol-ctrl-offset) + var(--lol-ctrl-size) + var(--lol-ctrl-gap));
+  color: var(--lol-gold-primary);
+}
+
 .lol-card-picker-btn:hover {
   background: var(--lol-bg-elevated);
   border-color: var(--lol-cyan);
   color: var(--lol-cyan-bright);
 }
 
+.lol-card-more-btn svg,
 .lol-card-picker-btn svg {
   width: var(--lol-ctrl-icon-size);
   height: var(--lol-ctrl-icon-size);
   fill: currentColor;
   display: block;
+  flex-shrink: 0;
 }
 
 /* Togglable Champion Mastery Grade Crest Badge (aligned to top-right button height) */
