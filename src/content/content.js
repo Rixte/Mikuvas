@@ -1,23 +1,23 @@
 (() => {
   'use strict';
 
-  if (window.__hextechCanvasInitialized) return;
-  window.__hextechCanvasInitialized = true;
+  if (window.__canvasLoLInitialized) return;
+  window.__canvasLoLInitialized = true;
 
-  if (window.__hextechEarlyObserver) {
+  if (window.__canvasLoLEarlyObserver) {
     try {
-      window.__hextechEarlyObserver.disconnect();
+      window.__canvasLoLEarlyObserver.disconnect();
     } catch {
       // ignore
     }
-    delete window.__hextechEarlyObserver;
+    delete window.__canvasLoLEarlyObserver;
   }
 
-  const root = (globalThis.HextechCanvas = globalThis.HextechCanvas || {});
+  const root = (globalThis.CanvasLoL = globalThis.CanvasLoL || {});
   const { api, utils, canvasApi, contrastGuard, lolIcons, gallery, FALLBACK_CHAMPIONS, FALLBACK_DDRAGON_VERSION } = root;
 
-  const EARLY_STATE_KEY = '__hextech_canvas_state';
-  const EARLY_ART_KEY = '__hextech_canvas_art';
+  const EARLY_STATE_KEY = '__canvas_lol_state';
+  const EARLY_ART_KEY = '__canvas_lol_art';
 
   let state = {
     settings: { ...utils.DEFAULT_SETTINGS },
@@ -292,7 +292,7 @@
 
   if (api?.runtime?.onMessage) {
     api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-      if (msg?.type === 'PING_HEXTECH_CANVAS') {
+      if (msg?.type === 'PING_CANVAS_LOL') {
         sendResponse({ ok: true, isCanvas: canvasApi.isCanvasPage(), enabled: state.settings.enabled });
         return false;
       }

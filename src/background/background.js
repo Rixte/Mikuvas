@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  if (typeof importScripts === 'function' && !globalThis.HextechCanvas?.utils) {
+  if (typeof importScripts === 'function' && !globalThis.CanvasLoL?.utils) {
     importScripts(
       '../shared/browser-api.js',
       '../shared/fallback-champions.js',
@@ -10,13 +10,13 @@
     );
   }
 
-  const root = globalThis.HextechCanvas;
+  const root = globalThis.CanvasLoL;
   const { api, utils, FALLBACK_CHAMPIONS, FALLBACK_DDRAGON_VERSION } = root;
 
   const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
   const CACHE_SCHEMA_VERSION = 4;
-  const CUSTOM_EARLY_SCRIPT_ID = 'hextech-canvas-custom-early';
-  const CUSTOM_MAIN_SCRIPT_ID = 'hextech-canvas-custom-origins';
+  const CUSTOM_EARLY_SCRIPT_ID = 'canvas-lol-custom-early';
+  const CUSTOM_MAIN_SCRIPT_ID = 'canvas-lol-custom-origins';
   const CDRAGON_CHAMPION_URL =
     'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champions';
 

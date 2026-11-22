@@ -1,9 +1,9 @@
-/* Hextech Canvas — Synchronous Early Theme & Cached Artwork Bootstrap (document_start) */
+/* Canvas LoL — Synchronous Early Theme & Cached Artwork Bootstrap (document_start) */
 (() => {
   'use strict';
 
-  const STATE_KEY = '__hextech_canvas_state';
-  const ART_KEY = '__hextech_canvas_art';
+  const STATE_KEY = '__canvas_lol_state';
+  const ART_KEY = '__canvas_lol_art';
 
   let state = null;
   let artCache = null;
@@ -74,7 +74,7 @@
       }
     });
     earlyObserver.observe(html, { childList: true, subtree: true });
-    window.__hextechEarlyObserver = earlyObserver;
+    window.__canvasLoLEarlyObserver = earlyObserver;
   } catch {
     // Safe fallback if observer cannot attach
   }

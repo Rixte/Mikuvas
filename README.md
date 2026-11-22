@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="docs/images/banner-marquee.png" alt="Hextech Canvas — LoL Champion Gallery for Canvas LMS" width="100%" />
+<img src="docs/images/banner-marquee.png" alt="Canvas LoL — League of Legends Champion Gallery for Canvas LMS" width="100%" />
 
 <br />
 <br />
 
-<img src="assets/icons/icon128.png" alt="Hextech Canvas Icon" width="76" height="76" />
+<img src="assets/icons/icon128.png" alt="Canvas LoL Icon" width="76" height="76" />
 
-# Hextech Canvas
+# Canvas LoL
 
 **Transform Canvas LMS into a dark Hextech League of Legends Champion Gallery — without losing a single native Canvas feature.**
 
@@ -43,7 +43,7 @@
 <table width="100%">
   <tr>
     <td width="50%" align="center" valign="top">
-      <img src="docs/images/screenshot-dashboard.png" alt="Hextech Canvas Dashboard Champion Gallery" />
+      <img src="docs/images/screenshot-dashboard.png" alt="Canvas LoL Dashboard Champion Gallery" />
       <br />
       <strong>Dashboard Champion Gallery</strong>
       <br />
@@ -59,7 +59,7 @@
   </tr>
   <tr>
     <td colspan="2" align="center" valign="top">
-      <img src="docs/images/screenshot-popup.png" alt="Hextech Canvas Extension Popup Controls" width="70%" />
+      <img src="docs/images/screenshot-popup.png" alt="Canvas LoL Extension Popup Controls" width="70%" />
       <br />
       <strong>Instant Popup Controls</strong>
       <br />
@@ -72,7 +72,7 @@
 
 ## Features
 
-Hextech Canvas enhances Canvas LMS **non-destructively in place**. Every native course link, drag-and-drop card reorder, Course Options popover (Nickname, Color, Move), quick-action shortcut badge, To-Do / Recent Feedback sidebar, and Rich Content Editor continues working exactly as expected.
+Canvas LoL enhances Canvas LMS **non-destructively in place**. Every native course link, drag-and-drop card reorder, Course Options popover (Nickname, Color, Move), quick-action shortcut badge, To-Do / Recent Feedback sidebar, and Rich Content Editor continues working exactly as expected.
 
 ### Champion Gallery & Customization
 - **Live 170+ Champion Roster & Full Skin Catalog** — Powered by official Riot Data Dragon and CommunityDragon endpoints with a 24-hour local cache and an offline fallback roster.
@@ -125,9 +125,9 @@ npm run build
 1. Navigate to `chrome://extensions` (or `edge://extensions` / `brave://extensions`).
 2. Toggle **Developer mode** ON in the top-right corner.
 3. Click **Load unpacked** and select the generated `dist/chrome` folder.
-4. Pin **Hextech Canvas** to your toolbar and open Canvas LMS.
+4. Pin **Canvas LoL** to your toolbar and open Canvas LMS.
 
-### Mozilla Firefox (128+)
+### Mozilla Firefox (140+)
 1. Navigate to `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on...** and select `dist/firefox/manifest.json`.
 3. Open Canvas LMS and enjoy.
@@ -135,14 +135,14 @@ npm run build
 ### Using a Custom University Domain?
 `*.instructure.com` works automatically. If your school hosts Canvas on a custom domain (such as `canvas.stanford.edu` or `elearning.university.edu`):
 1. Open your university's Canvas dashboard.
-2. Click the **Hextech Canvas** toolbar icon.
+2. Click the **Canvas LoL** toolbar icon.
 3. Click **Enable on `<your-domain>`** (or enter the domain under **Custom Canvas Domains**) and approve the browser's one-time host permission prompt.
 
 ---
 
 ## Architecture
 
-Hextech Canvas is built with **100% Vanilla JavaScript & CSS**, **zero runtime dependencies**, and **zero bundler obfuscation**, targeting Manifest V3 across both Chromium and Gecko from a single shared codebase.
+Canvas LoL is built with **100% Vanilla JavaScript & CSS**, **zero runtime dependencies**, and **zero bundler obfuscation**, targeting Manifest V3 across both Chromium and Gecko from a single shared codebase.
 
 <details>
 <summary><strong>View Project Structure & Technical Flow</strong></summary>
@@ -194,12 +194,12 @@ canvasLOL/
 
 ## Privacy & Permissions
 
-Hextech Canvas collects **zero** telemetry, analytics, or personal data. Everything stays strictly inside your browser's local storage. Read the full [Privacy Policy](PRIVACY.md).
+Canvas LoL collects **zero** telemetry, analytics, or personal data. Everything stays strictly inside your browser's local storage. Read the full [Privacy Policy](PRIVACY.md).
 
 | Permission / Host | Why It Is Needed |
 | :--- | :--- |
 | `storage` | Saves your theme toggles, course-to-champion picks, saved presets, custom domain list, and a 24-hour cache of public champion metadata locally. |
-| `scripting` | Dynamically registers Hextech Canvas scripts & stylesheets onto custom HTTPS university Canvas domains you explicitly approve. |
+| `scripting` | Dynamically registers Canvas LoL scripts & stylesheets onto custom HTTPS university Canvas domains you explicitly approve. |
 | `activeTab` | Reads the current tab's hostname *only when you open the popup* to offer the one-click **Enable on `<domain>`** button. |
 | `https://*.instructure.com/*` | Runs the Hextech theme and Champion Gallery on standard Canvas LMS domains. |
 | `https://ddragon.leagueoflegends.com/*` & `https://raw.communitydragon.org/*` | Fetches public, unauthenticated League of Legends champion/skin JSON and artwork. Zero Canvas data is ever sent. |
@@ -218,7 +218,7 @@ npm run icons     # Regenerate 16px, 48px, and 128px Hextech crest PNG icons
 
 Contributions, bug reports, and custom Canvas theme fixes are welcome!
 - Found a subpage with low-contrast text or a broken widget on your university's Canvas theme? Open a [Bug Report](https://github.com/oilybikechain/canvasLOL/issues/new?template=bug_report.md).
-- Have an idea for a new Hextech feature or quality-of-life tweak? Open a [Feature Request](https://github.com/oilybikechain/canvasLOL/issues/new?template=feature_request.md).
+- Have an idea for a new feature or quality-of-life tweak? Open a [Feature Request](https://github.com/oilybikechain/canvasLOL/issues/new?template=feature_request.md).
 
 ---
 
@@ -233,4 +233,4 @@ Contributions, bug reports, and custom Canvas theme fixes are welcome!
 
 Released under the **[MIT License](LICENSE)**.
 
-*Hextech Canvas* isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, League of Legends, and all associated properties are trademarks or registered trademarks of Riot Games, Inc. This extension is an independent open-source project and is not affiliated with Instructure or Canvas LMS.
+*Canvas LoL* isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, League of Legends, and all associated properties are trademarks or registered trademarks of Riot Games, Inc. This extension is an independent open-source project and is not affiliated with Instructure or Canvas LMS.

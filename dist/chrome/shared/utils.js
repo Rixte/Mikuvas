@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const root = (globalThis.HextechCanvas = globalThis.HextechCanvas || {});
+  const root = (globalThis.CanvasLoL = globalThis.CanvasLoL || {});
 
   const DEFAULT_SETTINGS = {
     enabled: true,

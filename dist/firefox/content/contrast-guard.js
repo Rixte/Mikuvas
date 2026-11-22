@@ -1,4 +1,4 @@
-/* Hextech Canvas — Safe Reversible Runtime Contrast Guard
+/* Canvas LoL — Safe Reversible Runtime Contrast Guard
  * Catches leftover hashed Instructure UI white containers and professor-pasted
  * near-black inline text on any Canvas tab, and cleanly restores original inline
  * styles whenever the extension is toggled OFF.
@@ -6,7 +6,7 @@
 (() => {
   'use strict';
 
-  const root = (globalThis.HextechCanvas = globalThis.HextechCanvas || {});
+  const root = (globalThis.CanvasLoL = globalThis.CanvasLoL || {});
 
   const SKIP_TAGS = new Set([
     'SCRIPT', 'STYLE', 'LINK', 'META', 'IMG', 'SVG', 'PATH', 'CIRCLE', 'RECT',

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const root = (globalThis.HextechCanvas = globalThis.HextechCanvas || {});
+  const root = (globalThis.CanvasLoL = globalThis.CanvasLoL || {});
 
   /**
    * Compact offline fallback champion roster used only if Riot Data Dragon CDN

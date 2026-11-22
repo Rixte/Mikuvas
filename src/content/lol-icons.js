@@ -1,4 +1,4 @@
-/* Hextech Canvas — Non-Destructive League of Legends UI Icon Pack
+/* Canvas LoL — Non-Destructive League of Legends UI Icon Pack
  * Replaces Canvas Global Navigation and Course Card Quick-Action icons with
  * crisp League-inspired Hextech SVGs while keeping Canvas's original DOM nodes
  * intact (and restoring them instantaneously when toggled OFF).
@@ -6,7 +6,7 @@
 (() => {
   'use strict';
 
-  const root = (globalThis.HextechCanvas = globalThis.HextechCanvas || {});
+  const root = (globalThis.CanvasLoL = globalThis.CanvasLoL || {});
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   /**

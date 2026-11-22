@@ -1,11 +1,11 @@
-# Privacy Policy — Hextech Canvas
+# Privacy Policy — Canvas LoL
 
 **Last Updated:** November 2026
 
-**Hextech Canvas — LoL Champion Gallery** ("the Extension") is committed to protecting your privacy. This policy explains what data the Extension accesses and how it is handled.
+**Canvas LoL** ("the Extension") is committed to protecting your privacy. This policy explains what data the Extension accesses and how it is handled.
 
 ## 1. No Personal Data Collection or External Tracking
-- Hextech Canvas **does not collect, sell, transmit, or share** any personal information, browsing history, academic records, or analytics with the developer or any third-party servers.
+- Canvas LoL **does not collect, sell, transmit, or share** any personal information, browsing history, academic records, or analytics with the developer or any third-party servers.
 - The Extension contains **zero** analytics trackers, telemetry scripts, advertisements, or external user accounts.
 
 ## 2. Local Browser Storage Only
@@ -27,4 +27,4 @@ To display League of Legends champion portraits and skin artwork without bloatin
 No Canvas data, course names, or user identifiers are included in these requests.
 
 ## 5. Contact
-If you have questions about this privacy policy or how Hextech Canvas handles local storage, please open an issue on [GitHub Issues](https://github.com/oilybikechain/canvasLOL/issues).
+If you have questions about this privacy policy or how Canvas LoL handles local storage, please open an issue on [GitHub Issues](https://github.com/oilybikechain/canvasLOL/issues).

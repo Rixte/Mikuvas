@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { api, utils } = globalThis.HextechCanvas;
+  const { api, utils } = globalThis.CanvasLoL;
 
   const elEnabled = document.getElementById('toggle-enabled');
   const elStatusDesc = document.getElementById('status-desc');

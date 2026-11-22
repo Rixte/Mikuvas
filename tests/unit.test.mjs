@@ -28,7 +28,7 @@ function loadExtensionModules() {
     const code = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     vm.runInContext(code, ctx, { filename: rel });
   }
-  return ctx.HextechCanvas;
+  return ctx.CanvasLoL;
 }
 
 const { utils, contrastGuard, lolIcons, FALLBACK_CHAMPIONS } = loadExtensionModules();
@@ -234,6 +234,11 @@ test('build output contains valid Chrome & Firefox MV3 packages with all CSS at 
       assert.ok(Array.isArray(manifest.background?.scripts));
       assert.equal(manifest.background?.service_worker, undefined);
       assert.ok(manifest.browser_specific_settings?.gecko?.id);
+      assert.equal(manifest.browser_specific_settings?.gecko?.strict_min_version, '140.0');
+      assert.deepEqual(
+        manifest.browser_specific_settings?.gecko?.data_collection_permissions?.required,
+        ['none']
+      );
       for (const s of manifest.background.scripts) referencedFiles.add(s);
     }
 

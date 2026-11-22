@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Hextech Canvas — LoL Champion Gallery",
-  "short_name": "Hextech Canvas",
+  "name": "Canvas LoL",
+  "short_name": "Canvas LoL",
   "version": "1.4.4",
   "description": "Transform Canvas LMS into a League of Legends Champion Gallery with dark Hextech theming, Mastery grades, LoL cursor & icons.",
   "homepage_url": "https://github.com/oilybikechain/canvasLOL",
@@ -11,7 +11,7 @@
     "128": "assets/icons/icon128.png"
   },
   "action": {
-    "default_title": "Hextech Canvas",
+    "default_title": "Canvas LoL",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "assets/icons/icon16.png",
@@ -76,8 +76,13 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "hextech-canvas@lolgallery.extension",
-      "strict_min_version": "128.0"
+      "id": "canvas-lol@oilybikechain.extension",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   }
 }

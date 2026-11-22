@@ -405,7 +405,7 @@
       runtime: {
         sendMessage: async (msg) => {
           if (msg.type === 'GET_CHAMPIONS') {
-            return { ok: true, version: '15.2.1', champions: window.HextechCanvas.FALLBACK_CHAMPIONS };
+            return { ok: true, version: '15.2.1', champions: window.CanvasLoL.FALLBACK_CHAMPIONS };
           }
           if (msg.type === 'GET_CHAMPION_SKINS') {
             const id = msg.champId;
@@ -445,7 +445,7 @@
   <script src="../../src/shared/utils.js"></script>
   <script src="../../src/content/canvas-api.js"></script>
   <script>
-    window.HextechCanvas.canvasApi.fetchCourseGrades = async () => new Map([
+    window.CanvasLoL.canvasApi.fetchCourseGrades = async () => new Map([
       ['10101', { score: 96.4, grade: 'A' }],
       ['10102', { score: 91.2, grade: 'A-' }],
       ['10103', { score: 86.5, grade: 'B+' }],
