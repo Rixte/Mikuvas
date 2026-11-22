@@ -3,7 +3,8 @@
   "name": "Hextech Canvas — LoL Champion Gallery",
   "short_name": "Hextech Canvas",
   "version": "1.4.4",
-  "description": "Transforms your Canvas LMS dashboard into a sleek League of Legends champion gallery with a dark Hextech theme, custom LoL cursor, and LoL UI icons while preserving every native Canvas feature.",
+  "description": "Transform Canvas LMS into a League of Legends Champion Gallery with dark Hextech theming, Mastery grades, LoL cursor & icons.",
+  "homepage_url": "https://github.com/oilybikechain/canvasLOL",
   "icons": {
     "16": "assets/icons/icon16.png",
     "48": "assets/icons/icon48.png",

@@ -191,6 +191,14 @@ test('build output contains valid Chrome & Firefox MV3 packages with all CSS at 
 
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     assert.equal(manifest.manifest_version, 3);
+    assert.ok(
+      manifest.name.length <= 45,
+      `${name} manifest.name (${manifest.name.length} chars) exceeds Chrome Web Store 45-char limit`
+    );
+    assert.ok(
+      manifest.description.length <= 132,
+      `${name} manifest.description (${manifest.description.length} chars) exceeds Chrome Web Store 132-char limit`
+    );
 
     const earlyEntry = (manifest.content_scripts || []).find((cs) => cs.run_at === 'document_start');
     assert.ok(earlyEntry);

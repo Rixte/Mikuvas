@@ -27,4 +27,4 @@ To display League of Legends champion portraits and skin artwork without bloatin
 No Canvas data, course names, or user identifiers are included in these requests.
 
 ## 5. Contact
-If you have questions about this privacy policy, please open an issue on the project's GitHub repository.
+If you have questions about this privacy policy or how Hextech Canvas handles local storage, please open an issue on [GitHub Issues](https://github.com/oilybikechain/canvasLOL/issues).
