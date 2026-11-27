@@ -12,8 +12,8 @@
 **Transform Canvas LMS into a dark Hextech League of Legends Champion Gallery — without losing a single native Canvas feature.**
 
 <p>
-  <a href="#installation"><img src="https://img.shields.io/badge/Chrome_Web_Store-Coming_Soon-14d9ca?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome Web Store — Coming Soon" /></a>
-  <a href="#installation"><img src="https://img.shields.io/badge/Firefox_Add--ons-Coming_Soon-d4aa52?style=for-the-badge&logo=firefox&logoColor=white" alt="Firefox Add-ons — Coming Soon" /></a>
+  <a href="https://chromewebstore.google.com/detail/minedinafnpaopagnoeonfodikdcfbbd"><img src="https://img.shields.io/badge/Chrome_Web_Store-Install-14d9ca?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Install on Chrome Web Store" /></a>
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/canvas-lol/"><img src="https://img.shields.io/badge/Firefox_Add--ons-Install-d4aa52?style=for-the-badge&logo=firefox&logoColor=white" alt="Install on Firefox Add-ons" /></a>
   <img src="https://img.shields.io/badge/Version-1.4.4-0d1828?style=for-the-badge&labelColor=08121f" alt="Version 1.4.4" />
   <img src="https://img.shields.io/badge/Manifest-V3-132236?style=for-the-badge" alt="Manifest V3" />
   <img src="https://img.shields.io/badge/Dependencies-Zero-14d9ca?style=for-the-badge" alt="Zero Dependencies" />
@@ -32,9 +32,6 @@
 </p>
 
 </div>
-
-> [!NOTE]
-> **Store Release Status:** Official releases on the **Chrome Web Store** and **Firefox Add-ons (AMO)** are **coming soon**! While store review is underway, you can sideload the extension locally on Chrome, Edge, Brave, Arc, or Firefox in under 60 seconds using the [Installation](#installation) instructions below.
 
 ---
 
@@ -113,6 +110,22 @@ When **Champion Mastery Grades** is enabled, your active course percentage is ma
 
 ## Installation
 
+### Official Browser Stores (Recommended)
+
+- **Google Chrome / Edge / Brave / Arc:** Install from the **[Chrome Web Store](https://chromewebstore.google.com/detail/minedinafnpaopagnoeonfodikdcfbbd)**
+- **Mozilla Firefox:** Install from **[Firefox Add-ons (AMO)](https://addons.mozilla.org/en-US/firefox/addon/canvas-lol/)**
+
+### Using a Custom University Domain?
+`*.instructure.com` works automatically. If your school hosts Canvas on a custom domain (such as `canvas.stanford.edu` or `elearning.university.edu`):
+1. Open your university's Canvas dashboard.
+2. Click the **Canvas LoL** toolbar icon.
+3. Click **Enable on `<your-domain>`** (or enter the domain under **Custom Canvas Domains**) and approve the browser's one-time host permission prompt.
+
+### Install from Source (Manual Sideload)
+
+<details>
+<summary><strong>Build and load unpacked locally</strong></summary>
+
 > **Prerequisites:** [Node.js 18+](https://nodejs.org/) (zero external npm packages required).
 
 ```bash
@@ -121,22 +134,18 @@ cd canvasLOL
 npm run build
 ```
 
-### Google Chrome / Edge / Brave / Arc
+#### Google Chrome / Edge / Brave / Arc
 1. Navigate to `chrome://extensions` (or `edge://extensions` / `brave://extensions`).
 2. Toggle **Developer mode** ON in the top-right corner.
 3. Click **Load unpacked** and select the generated `dist/chrome` folder.
 4. Pin **Canvas LoL** to your toolbar and open Canvas LMS.
 
-### Mozilla Firefox (140+)
+#### Mozilla Firefox (140+)
 1. Navigate to `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on...** and select `dist/firefox/manifest.json`.
 3. Open Canvas LMS and enjoy.
 
-### Using a Custom University Domain?
-`*.instructure.com` works automatically. If your school hosts Canvas on a custom domain (such as `canvas.stanford.edu` or `elearning.university.edu`):
-1. Open your university's Canvas dashboard.
-2. Click the **Canvas LoL** toolbar icon.
-3. Click **Enable on `<your-domain>`** (or enter the domain under **Custom Canvas Domains**) and approve the browser's one-time host permission prompt.
+</details>
 
 ---
 
