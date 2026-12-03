@@ -1,4 +1,4 @@
-/* Canvas LoL — Polished Native-Scale Dashboard Gallery & Champion/Skin Picker */
+/* Mikuvas — Polished Native-Scale Dashboard Gallery & Champion/Skin Picker */
 
 /* ==========================================================================
    1. Sticky Dashboard Header (cleanly layered above scrolling cards)
@@ -7,7 +7,7 @@ html[data-lol-canvas-theme="active"] #dashboard_header_container,
 html[data-lol-canvas-theme="active"] .ic-Dashboard-header__layout {
   position: relative;
   z-index: 30 !important;
-  background: rgba(5, 12, 21, 0.96) !important;
+  background: rgba(10, 18, 21, 0.96) !important;
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--lol-border-subtle) !important;
   color: var(--lol-text-primary) !important;
@@ -79,7 +79,7 @@ html[data-lol-canvas-theme="active"] .ic-DashboardCard {
 html[data-lol-canvas-theme="active"] .ic-DashboardCard:hover {
   transform: translateY(-3px);
   border-color: var(--lol-gold-border-strong) !important;
-  box-shadow: var(--lol-shadow-card-hover), 0 0 18px rgba(200, 155, 60, 0.26) !important;
+  box-shadow: var(--lol-shadow-card-hover), 0 0 18px rgba(57, 197, 187, 0.26) !important;
 }
 
 html[data-lol-canvas-theme="active"] .ic-DashboardCard.lol-lockin-flash {
@@ -111,7 +111,7 @@ html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-hero {
   background-image:
     var(--lol-champ-art, none),
     var(--lol-champ-fallback, none),
-    radial-gradient(circle at 50% 24%, #152840 0%, #050c15 78%) !important;
+    radial-gradient(circle at 50% 24%, #152840 0%, #0a1215 78%) !important;
   background-size: cover !important;
   background-position: center 18% !important;
   background-repeat: no-repeat !important;
@@ -142,11 +142,11 @@ html[data-lol-canvas-theme="active"] .ic-DashboardCard__header::after {
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(5, 12, 21, 0.32) 0%,
-    rgba(5, 12, 21, 0.02) 24%,
-    rgba(5, 12, 21, 0.08) 42%,
-    rgba(5, 12, 21, 0.8) 68%,
-    rgba(5, 12, 21, 0.96) 100%
+    rgba(10, 18, 21, 0.32) 0%,
+    rgba(10, 18, 21, 0.02) 24%,
+    rgba(10, 18, 21, 0.08) 42%,
+    rgba(10, 18, 21, 0.8) 68%,
+    rgba(10, 18, 21, 0.96) 100%
   );
 }
 
@@ -315,7 +315,7 @@ html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-button {
   font-family: var(--lol-font-sans);
   font-size: 11px;
   line-height: 1;
-  color: #f5efe2;
+  color: #e9fffa;
   pointer-events: none;
   max-width: calc(100% - (var(--lol-ctrl-offset) * 2 + var(--lol-ctrl-size) * 2 + var(--lol-ctrl-gap) + 8px));
   box-sizing: border-box;
@@ -356,7 +356,7 @@ html[data-lol-canvas-theme="active"] .ic-DashboardCard__action-container {
   min-height: var(--lol-action-h) !important;
   margin: 0 !important;
   padding: 0 8px !important;
-  background: #08121f !important;
+  background: #101e23 !important;
   border-top: 1px solid var(--lol-border-subtle) !important;
   box-sizing: border-box !important;
 }
@@ -418,8 +418,8 @@ html[data-lol-canvas-theme="active"] .ic-DashboardCard__action-badge {
   padding: 0 4px !important;
   border-radius: 999px !important;
   background: var(--lol-gold-primary) !important;
-  border: 1.5px solid #08121f !important;
-  color: #050c15 !important;
+  border: 1.5px solid #101e23 !important;
+  color: #0a1215 !important;
   font-family: var(--lol-font-sans) !important;
   font-size: 9.5px !important;
   font-weight: 800 !important;
@@ -734,7 +734,7 @@ html[data-lol-canvas-theme="active"] .ic-app-header .menu-item-icon-container {
   position: absolute;
   inset: auto 0 0 0;
   padding: 26px 12px 10px;
-  background: linear-gradient(180deg, transparent, rgba(5, 12, 21, 0.96) 74%);
+  background: linear-gradient(180deg, transparent, rgba(10, 18, 21, 0.96) 74%);
 }
 
 .lol-preview-champ-name {

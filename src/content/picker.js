@@ -1,391 +1,151 @@
 (() => {
   'use strict';
-
-  const root = (globalThis.CanvasLoL = globalThis.CanvasLoL || {});
-  const { api, utils } = root;
-
-  const MODAL_ROOT_ID = 'lol-canvas-picker-root';
-
-  function closePicker() {
-    const existing = document.getElementById(MODAL_ROOT_ID);
-    if (existing) existing.remove();
-    document.removeEventListener('keydown', handleEscKey);
+  const { api, imageLibrary: library } = globalThis.Mikuvas;
+  const ROOT_ID = 'lol-canvas-picker-root';
+  let cleanup = () => {};
+  function closePicker() { cleanup(); document.getElementById(ROOT_ID)?.remove(); }
+  function element(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    return el;
   }
-
-  function handleEscKey(e) {
-    if (e.key === 'Escape') {
-      closePicker();
-    }
+  function button(text, className, action) {
+    const el = element('button', className, text); el.type = 'button'; el.addEventListener('click', action); return el;
   }
-
-  /**
-   * Opens the Champion & Skin Picker modal for a specific Canvas course.
-   */
-  function openPicker({
-    courseId,
-    courseTitle,
-    champions,
-    version,
-    cardSize = 'canvas',
-    currentChampId,
-    currentSkinNum = 0,
-    hasManualOverride = false,
-    onSave,
-    onReset
-  }) {
+  async function openPicker({ courseId, courseTitle, cardSize = 'canvas', mapping, onSave, onReset }) {
     closePicker();
-
-    const champList = Array.isArray(champions) ? champions : [];
-    const initialChamp =
-      champList.find((c) => c.id === currentChampId) ||
-      champList[0] || { id: 'Ahri', key: '103', name: 'Ahri', title: 'the Nine-Tailed Fox', tags: ['Mage'] };
-
-    let selectedChamp = initialChamp;
-    let availableSkins = [];
-    let selectedSkin = {
-      id: 0,
-      num: Number(currentSkinNum) || 0,
-      name: 'Default',
-      tileUrl: utils.getDefaultTileUrl(initialChamp.key, Number(currentSkinNum) || 0, initialChamp.id),
-      loadScreenUrl: utils.getLoadingArtUrl(initialChamp.id, Number(currentSkinNum) || 0),
-      splashUrl: utils.getSplashArtUrl(initialChamp.id, Number(currentSkinNum) || 0)
-    };
-    let searchQuery = '';
-    let activeRole = 'All';
-    let skinFetchToken = 0;
-
-    const backdrop = document.createElement('div');
-    backdrop.id = MODAL_ROOT_ID;
-    backdrop.setAttribute('data-lol-canvas', 'picker-modal');
-    backdrop.setAttribute('role', 'dialog');
-    backdrop.setAttribute('aria-modal', 'true');
-    backdrop.setAttribute('aria-label', `Select Champion for ${courseTitle}`);
-
-    backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop) closePicker();
+    const returnFocus = document.activeElement;
+    const backdrop = element('div'); backdrop.id = ROOT_ID; backdrop.dataset.lolCanvas = 'picker-modal';
+    backdrop.setAttribute('role', 'dialog'); backdrop.setAttribute('aria-modal', 'true'); backdrop.setAttribute('aria-label', `Outfit Select for ${courseTitle}`);
+    const modal = element('div', 'miku-picker');
+    const header = element('header', 'miku-picker-header');
+    const title = element('div'); title.append(element('span', 'miku-eyebrow', 'MIKUVAS / OUTFIT SELECT'), element('h2', '', courseTitle));
+    const close = button('×', 'miku-close', closePicker); close.setAttribute('aria-label', 'Close Outfit Select'); header.append(title, close);
+    const body = element('div', 'miku-picker-body');
+    const left = element('section', 'miku-library');
+    const toolbar = element('div', 'miku-toolbar');
+    const search = element('input'); search.type = 'search'; search.placeholder = 'Find an image…'; search.setAttribute('aria-label', 'Search images');
+    const upload = element('input'); upload.type = 'file'; upload.accept = 'image/png,image/jpeg,image/webp'; upload.hidden = true;
+    const uploadBtn = button('+ Upload image', 'miku-primary', () => upload.click());
+    const filter = button('♡ Favourites', '', () => { favouritesOnly = !favouritesOnly; filter.setAttribute('aria-pressed', String(favouritesOnly)); renderGrid(); }); filter.setAttribute('aria-pressed', 'false');
+    const typeSelect = element('select'); typeSelect.setAttribute('aria-label', 'Miku version');
+    for (const type of [{ id:'all',name:'All Miku versions' }, ...globalThis.Mikuvas.officialTypes]) {
+      const option = element('option', '', type.name); option.value = type.id; typeSelect.append(option);
+    }
+    typeSelect.addEventListener('change', renderGrid);
+    toolbar.append(search, typeSelect, uploadBtn, upload, filter);
+    const discovery = element('p', 'miku-hint');
+    const officialLink = element('a', '', 'View official artwork source'); officialLink.target = '_blank'; officialLink.rel = 'noopener noreferrer';
+    discovery.append(officialLink);
+    const grid = element('div', 'miku-image-grid');
+    left.append(toolbar, grid, discovery, element('p', 'miku-hint', 'PNG, JPEG or WebP · up to 10 MB each. Uploads stay in this browser. Choose a version before uploading to organise it.'));
+    const right = element('section', 'miku-editor');
+    const frame = element('div', `miku-crop-frame${cardSize === 'portrait' ? ' portrait' : ''}`);
+    frame.append(element('div', 'miku-preview-title', courseTitle));
+    const previewName = element('h3');
+    const backgroundLabel = element('label', 'miku-background-label', 'Background');
+    const backgroundSelect = element('select'); backgroundSelect.setAttribute('aria-label', 'Artwork background');
+    for (const [value, label] of [['aurora','Aurora · teal & lilac'],['sakura','Sakura · pink & peach'],['original','Original image']]) {
+      const option = element('option', '', label); option.value = value; backgroundSelect.append(option);
+    }
+    backgroundSelect.addEventListener('change', () => { background = backgroundSelect.value; renderPreview(); });
+    backgroundLabel.append(backgroundSelect);
+    const message = element('p', 'miku-hint'); message.setAttribute('role', 'status'); message.setAttribute('aria-live', 'polite');
+    const cropFields = element('div', 'miku-crop-fields');
+    const sliders = {};
+    for (const [key, label, min, max, step] of [['zoom','Zoom',1,3,0.01], ['x','Horizontal position',0,100,1], ['y','Vertical position',0,100,1]]) {
+      const row = element('label', 'miku-slider-label', label);
+      const input = element('input'); Object.assign(input, { type:'range', min, max, step }); input.setAttribute('aria-label', label); sliders[key] = input;
+      input.addEventListener('input', () => { crop[key] = Number(input.value); renderPreview(); }); row.append(input); cropFields.append(row);
+    }
+    const actions = element('div', 'miku-image-actions');
+    const favourite = button('♡ Favourite', '', () => run(async () => { await library.mutate('FAVORITE_IMAGE', { imageId: selected.id }); await refresh(); }));
+    const remove = button('Delete upload', 'miku-danger', () => {
+      if (selected.builtin || !window.confirm('Delete this image from your library? Courses using it will return to automatic artwork.')) return;
+      run(async () => { await library.mutate('DELETE_IMAGE', { imageId: selected.id }); selected = library.builtin; crop = { ...library.DEFAULT_CROP }; background = 'aurora'; await refresh(); });
     });
-
-    const modal = document.createElement('div');
-    modal.className = 'lol-picker-modal';
-
-    // Header
-    const header = document.createElement('div');
-    header.className = 'lol-picker-header';
-
-    const titleWrap = document.createElement('div');
-    titleWrap.className = 'lol-picker-title-wrap';
-
-    const eyebrow = document.createElement('div');
-    eyebrow.className = 'lol-picker-eyebrow';
-    eyebrow.textContent = 'Course Artwork · Champion & Skin';
-
-    const heading = document.createElement('h2');
-    heading.className = 'lol-picker-title';
-    heading.textContent = courseTitle || `Course ${courseId}`;
-
-    titleWrap.append(eyebrow, heading);
-
-    const closeBtn = document.createElement('button');
-    closeBtn.type = 'button';
-    closeBtn.className = 'lol-picker-close';
-    closeBtn.setAttribute('aria-label', 'Close champion picker');
-    closeBtn.textContent = '×';
-    closeBtn.addEventListener('click', closePicker);
-
-    header.append(titleWrap, closeBtn);
-
-    // Body
-    const body = document.createElement('div');
-    body.className = 'lol-picker-body';
-
-    // Left Roster Pane
-    const rosterPane = document.createElement('div');
-    rosterPane.className = 'lol-picker-roster-pane';
-
-    const controls = document.createElement('div');
-    controls.className = 'lol-picker-controls';
-
-    const searchWrap = document.createElement('div');
-    searchWrap.className = 'lol-search-wrap';
-
-    const searchInput = document.createElement('input');
-    searchInput.type = 'text';
-    searchInput.className = 'lol-search-input';
-    searchInput.placeholder = 'Search champion...';
-    searchInput.setAttribute('aria-label', 'Search champions');
-    searchWrap.appendChild(searchInput);
-
-    const roleBar = document.createElement('div');
-    roleBar.className = 'lol-role-pills';
-
-    const roleButtons = [];
-    for (const role of utils.ROLE_LIST) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `lol-role-pill${role === 'All' ? ' active' : ''}`;
-      btn.textContent = role;
-      btn.addEventListener('click', () => {
-        activeRole = role;
-        for (const rb of roleButtons) {
-          rb.classList.toggle('active', rb === btn);
+    actions.append(favourite, button('Reset crop', '', () => { crop = { ...library.DEFAULT_CROP }; renderPreview(); }), remove);
+    const credit = element('div', 'miku-credit');
+    right.append(frame, previewName, backgroundLabel, element('p','miku-hint','Backdrops colour white areas too. Choose Original to keep image colours. Drag the preview to position.'), cropFields, actions, credit, message);
+    body.append(left, right);
+    const footer = element('footer', 'miku-picker-footer');
+    const reset = button('Use automatic artwork', '', () => run(async () => { await onReset(courseId); closePicker(); }));
+    const save = button('Save for this course', 'miku-primary', () => run(async () => { await onSave(courseId, { imageId: selected.id, crop: library.normalizeCrop(crop), background }); closePicker(); }));
+    footer.append(reset, save); modal.append(header, body, footer); backdrop.append(modal); document.body.append(backdrop);
+    let images = library.builtins; let favouriteIds = []; let selected = library.builtin;
+    let crop = library.normalizeCrop(mapping?.crop); let favouritesOnly = false; let busy = false; let drag = null;
+    let background = library.normalizeBackground(mapping?.background, selected);
+    async function run(action) {
+      if (busy) return; busy = true; modal.setAttribute('aria-busy', 'true');
+      for (const control of modal.querySelectorAll('button,input,select')) control.disabled = true;
+      try { message.textContent = ''; await action(); } catch (err) { message.textContent = err.message || 'Could not save. Please try again.'; }
+      finally { busy = false; modal.removeAttribute('aria-busy'); for (const control of modal.querySelectorAll('button,input,select')) control.disabled = false; remove.disabled = selected.builtin; }
+    }
+    function renderPreview() {
+      if (!backdrop.isConnected) return;
+      const bounds = frame.getBoundingClientRect(); const geom = library.cropGeometry(selected, crop, bounds.width, bounds.height);
+      frame.dataset.mikuBackground = background; backgroundSelect.value = background;
+      frame.style.setProperty('--lol-champ-art', `url("${selected.url}")`); frame.style.setProperty('--miku-art-size', `${geom.width}px ${geom.height}px`); frame.style.setProperty('--miku-art-position', `${geom.left}px ${geom.top}px`);
+      previewName.textContent = selected.name; favourite.textContent = favouriteIds.includes(selected.id) ? '♥ Favourited' : '♡ Favourite'; favourite.setAttribute('aria-pressed', String(favouriteIds.includes(selected.id))); remove.disabled = selected.builtin;
+      for (const key of Object.keys(sliders)) sliders[key].value = crop[key];
+      credit.replaceChildren(element('span', '', selected.credit));
+      if (selected.builtin) {
+        for (const [label, url] of [['Official source',selected.source], [selected.license,selected.licenseUrl]]) {
+          const link = element('a', '', label); link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; credit.append(link);
         }
-        renderGrid();
-      });
-      roleButtons.push(btn);
-      roleBar.appendChild(btn);
-    }
-
-    controls.append(searchWrap, roleBar);
-
-    const grid = document.createElement('div');
-    grid.className = 'lol-picker-grid';
-
-    rosterPane.append(controls, grid);
-
-    // Right Preview & Skin Selection Pane
-    const previewPane = document.createElement('div');
-    previewPane.className = 'lol-picker-preview-pane';
-
-    const previewFrame = document.createElement('div');
-    previewFrame.className = 'lol-preview-frame';
-
-    const previewImg = document.createElement('img');
-    previewImg.alt = selectedChamp.name;
-    previewImg.addEventListener('error', () => {
-      const splashFallback = utils.getSplashArtUrl(selectedChamp.id, selectedSkin.num);
-      if (previewImg.src !== splashFallback) {
-        previewImg.src = splashFallback;
-      } else {
-        const baseSplash = utils.getSplashArtUrl(selectedChamp.id, 0);
-        if (previewImg.src !== baseSplash) previewImg.src = baseSplash;
-      }
-    });
-
-    const previewOverlay = document.createElement('div');
-    previewOverlay.className = 'lol-preview-overlay';
-
-    const previewName = document.createElement('div');
-    previewName.className = 'lol-preview-champ-name';
-
-    const previewTitle = document.createElement('div');
-    previewTitle.className = 'lol-preview-champ-title';
-
-    previewOverlay.append(previewName, previewTitle);
-    previewFrame.append(previewImg, previewOverlay);
-
-    const skinHeading = document.createElement('h3');
-    skinHeading.className = 'lol-skin-heading';
-    skinHeading.textContent = 'Select Skin';
-
-    const skinList = document.createElement('div');
-    skinList.className = 'lol-skin-list';
-
-    previewPane.append(previewFrame, skinHeading, skinList);
-
-    body.append(rosterPane, previewPane);
-
-    // Footer
-    const footer = document.createElement('div');
-    footer.className = 'lol-picker-footer';
-
-    const resetBtn = document.createElement('button');
-    resetBtn.type = 'button';
-    resetBtn.className = 'lol-btn-secondary';
-    resetBtn.textContent = hasManualOverride ? 'Reset to Auto Default' : 'Cancel';
-    resetBtn.addEventListener('click', () => {
-      if (hasManualOverride && typeof onReset === 'function') {
-        onReset(courseId);
-      }
-      closePicker();
-    });
-
-    const lockInBtn = document.createElement('button');
-    lockInBtn.type = 'button';
-    lockInBtn.className = 'lol-btn-lockin';
-    lockInBtn.textContent = 'Lock In';
-    lockInBtn.addEventListener('click', () => {
-      if (typeof onSave === 'function') {
-        onSave(courseId, {
-          champId: selectedChamp.id,
-          champKey: selectedChamp.key || '',
-          skinNum: Number(selectedSkin.num) || 0,
-          skinId: selectedSkin.id ?? null,
-          skinName: selectedSkin.name || 'Default',
-          tileUrl: selectedSkin.tileUrl || utils.getDefaultTileUrl(selectedChamp.key, selectedSkin.num, selectedChamp.id),
-          artUrl: selectedSkin.loadScreenUrl || utils.getLoadingArtUrl(selectedChamp.id, selectedSkin.num),
-          splashUrl: selectedSkin.splashUrl || utils.getSplashArtUrl(selectedChamp.id, selectedSkin.num)
-        });
-      }
-      closePicker();
-    });
-
-    footer.append(resetBtn, lockInBtn);
-
-    modal.append(header, body, footer);
-    backdrop.appendChild(modal);
-    document.body.appendChild(backdrop);
-    document.addEventListener('keydown', handleEscKey);
-
-    function getSkinPreviewUrl(skin) {
-      if (cardSize === 'portrait') {
-        return skin.loadScreenUrl || utils.getLoadingArtUrl(selectedChamp.id, skin.num);
-      }
-      return (
-        skin.tileUrl ||
-        utils.getDefaultTileUrl(selectedChamp.key, skin.num, selectedChamp.id) ||
-        skin.splashUrl ||
-        utils.getSplashArtUrl(selectedChamp.id, skin.num)
-      );
-    }
-
-    function updatePreview() {
-      previewImg.src = getSkinPreviewUrl(selectedSkin);
-      previewImg.alt = `${selectedChamp.name} — ${selectedSkin.name}`;
-      previewName.textContent = selectedChamp.name;
-      previewTitle.textContent =
-        selectedSkin.name && selectedSkin.name !== 'Default'
-          ? selectedSkin.name
-          : utils.formatChampionTitle(selectedChamp.title);
-    }
-
-    function renderSkinChips() {
-      skinList.textContent = '';
-      for (const skin of availableSkins) {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = `lol-skin-chip${skin.num === selectedSkin.num ? ' selected' : ''}`;
-        chip.textContent = skin.name;
-        chip.title = skin.name;
-        chip.addEventListener('click', () => {
-          selectedSkin = skin;
-          renderSkinChips();
-          updatePreview();
-        });
-        skinList.appendChild(chip);
+        credit.append(element('span', '', selected.personalOnly ? 'Personal noncommercial collection · do not redistribute this image' : 'Noncommercial use · crop and optional colour backdrop'));
       }
     }
-
-    async function loadSkinsForChampion(champ, preserveSelection) {
-      const token = ++skinFetchToken;
-      skinList.textContent = '';
-      const loadingChip = document.createElement('span');
-      loadingChip.className = 'lol-skin-chip';
-      loadingChip.textContent = 'Loading skins...';
-      skinList.appendChild(loadingChip);
-
-      let skins = [{
-        id: 0,
-        num: 0,
-        name: 'Default',
-        tileUrl: utils.getDefaultTileUrl(champ.key, 0, champ.id),
-        loadScreenUrl: utils.getLoadingArtUrl(champ.id, 0),
-        splashUrl: utils.getSplashArtUrl(champ.id, 0)
-      }];
-
-      try {
-        if (api?.runtime?.sendMessage) {
-          const res = await api.runtime.sendMessage({
-            type: 'GET_CHAMPION_SKINS',
-            champId: champ.id,
-            champKey: champ.key || ''
-          });
-          if (res?.ok && Array.isArray(res.skins) && res.skins.length > 0) {
-            skins = res.skins;
-          }
-        }
-      } catch {
-        // Fallback to Default skin
-      }
-
-      if (token !== skinFetchToken) return;
-
-      availableSkins = skins;
-      if (preserveSelection) {
-        selectedSkin = skins.find((s) => Number(s.num) === Number(selectedSkin.num)) || skins[0];
-      } else {
-        selectedSkin = skins[0];
-      }
-
-      renderSkinChips();
-      updatePreview();
-    }
-
     function renderGrid() {
-      const q = searchQuery.trim().toLowerCase();
-      grid.textContent = '';
-
-      const filtered = champList.filter((champ) => {
-        if (activeRole !== 'All' && !(champ.tags || []).includes(activeRole)) return false;
-        if (q) {
-          const hay = `${champ.name} ${champ.title} ${(champ.tags || []).join(' ')}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        const empty = document.createElement('div');
-        empty.style.gridColumn = '1 / -1';
-        empty.style.padding = '24px 8px';
-        empty.style.textAlign = 'center';
-        empty.style.color = '#9eb0c4';
-        empty.textContent = 'No champions match your search.';
-        grid.appendChild(empty);
-        return;
+      grid.replaceChildren();
+      const type = globalThis.Mikuvas.officialTypes.find(type => type.id === typeSelect.value);
+      officialLink.href = type?.source || 'https://piapro.net/intl/en_character.html';
+      officialLink.textContent = type ? `Official ${type.name} source ↗` : 'Official Miku character gallery ↗';
+      const filtered = images.filter(image => (!type || image.typeId === type.id) && (!favouritesOnly || favouriteIds.includes(image.id)) && `${image.name} ${image.typeId || ''}`.toLowerCase().includes(search.value.toLowerCase().trim()));
+      if (!filtered.length) grid.append(element('p','miku-empty', favouritesOnly ? 'No favourites here yet. Select an image and tap Favourite.' : type ? `No ${type.name} artwork is installed. You can upload an image you have permission to use; it will be filed under this version.` : 'No matching images. Try another name or upload your own.'));
+      for (const image of filtered) {
+        const tile = button('', `miku-image-tile${image.id === selected.id ? ' selected' : ''}`, () => { selected = image; crop = library.normalizeCrop(image.id === mapping?.imageId ? mapping.crop ?? image.defaultCrop : image.defaultCrop); background = library.normalizeBackground(image.id === mapping?.imageId ? mapping.background : undefined, image); renderGrid(); renderPreview(); });
+        tile.setAttribute('aria-label', image.name); tile.setAttribute('aria-pressed', String(image.id === selected.id));
+        const thumb = element('div', 'miku-thumbnail'); thumb.dataset.mikuBackground = library.normalizeBackground(undefined, image);
+        const img = element('img'); img.src = image.url; img.alt = ''; img.loading = 'lazy'; thumb.append(img); tile.append(thumb, element('span', '', `${favouriteIds.includes(image.id) ? '♥ ' : ''}${image.name}`)); grid.append(tile);
       }
-
-      const frag = document.createDocumentFragment();
-      for (const champ of filtered) {
-        const tile = document.createElement('button');
-        tile.type = 'button';
-        tile.className = `lol-champ-tile${champ.id === selectedChamp.id ? ' selected' : ''}`;
-        tile.title = `${champ.name} — ${utils.formatChampionTitle(champ.title)}`;
-
-        const img = document.createElement('img');
-        img.loading = 'lazy';
-        img.src = utils.getSquareIconUrl(version, champ.id);
-        img.alt = champ.name;
-
-        const nameEl = document.createElement('span');
-        nameEl.className = 'lol-champ-tile-name';
-        nameEl.textContent = champ.name;
-
-        tile.append(img, nameEl);
-        tile.addEventListener('click', () => {
-          selectedChamp = champ;
-          selectedSkin = {
-            id: 0,
-            num: 0,
-            name: 'Default',
-            tileUrl: utils.getDefaultTileUrl(champ.key, 0, champ.id),
-            loadScreenUrl: utils.getLoadingArtUrl(champ.id, 0),
-            splashUrl: utils.getSplashArtUrl(champ.id, 0)
-          };
-          for (const el of grid.querySelectorAll('.lol-champ-tile')) {
-            el.classList.toggle('selected', el === tile);
-          }
-          updatePreview();
-          loadSkinsForChampion(champ, false);
-        });
-
-        frag.appendChild(tile);
-      }
-      grid.appendChild(frag);
     }
-
-    searchInput.addEventListener('input', () => {
-      searchQuery = searchInput.value;
-      renderGrid();
+    async function refresh() {
+      const stored = await api.storage.get(['imageLibrary','favouriteIds']); if (!backdrop.isConnected) return;
+      images = library.getImages(stored); favouriteIds = Array.isArray(stored.favouriteIds) ? stored.favouriteIds : [];
+      selected = images.find(image => image.id === selected.id) || library.builtin; renderGrid(); renderPreview();
+    }
+    upload.addEventListener('change', () => run(async () => {
+      const file = upload.files[0]; if (!file) return;
+      try { selected = await library.importFile(file, typeSelect.value === 'all' ? 'other' : typeSelect.value); crop = { ...library.DEFAULT_CROP }; background = 'original'; await refresh(); message.textContent = 'Image added. Adjust the crop, then save for this course.'; }
+      finally { upload.value = ''; }
+    }));
+    search.addEventListener('input', renderGrid);
+    backdrop.addEventListener('click', event => { if (event.target === backdrop && !busy) closePicker(); });
+    frame.addEventListener('pointerdown', event => { if (busy) return; frame.setPointerCapture(event.pointerId); drag = { x:event.clientX, y:event.clientY, crop:{...crop} }; event.preventDefault(); });
+    frame.addEventListener('pointermove', event => {
+      if (!drag) return;
+      const bounds = frame.getBoundingClientRect(); const geom = library.cropGeometry(selected, drag.crop, bounds.width, bounds.height);
+      crop = library.normalizeCrop({ ...crop, x: geom.width > bounds.width ? drag.crop.x - (event.clientX-drag.x)/(geom.width-bounds.width)*100 : crop.x, y: geom.height > bounds.height ? drag.crop.y - (event.clientY-drag.y)/(geom.height-bounds.height)*100 : crop.y }); renderPreview();
     });
-
-    updatePreview();
-    renderGrid();
-    loadSkinsForChampion(selectedChamp, true);
-    searchInput.focus();
+    for (const event of ['pointerup','pointercancel','lostpointercapture']) frame.addEventListener(event, () => { drag = null; });
+    const onKey = event => {
+      if (event.key === 'Escape' && !busy) { event.preventDefault(); event.stopPropagation(); closePicker(); }
+      if (event.key === 'Tab') {
+        const focusable = [...modal.querySelectorAll('button:not(:disabled),input:not(:disabled):not([hidden]),select:not(:disabled),a[href]')]; const first = focusable[0]; const last = focusable.at(-1);
+        if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) { event.preventDefault(); first?.focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    const resize = new ResizeObserver(renderPreview); resize.observe(frame);
+    const onStorage = (changes, area) => { if (area === 'local' && (changes.imageLibrary || changes.favouriteIds)) refresh().catch(err => { message.textContent = err.message; }); };
+    api.storage.onChanged?.addListener(onStorage);
+    cleanup = () => { document.removeEventListener('keydown', onKey, true); resize.disconnect(); api.storage.onChanged?.removeListener?.(onStorage); if (returnFocus?.isConnected) returnFocus.focus(); cleanup = () => {}; };
+    renderGrid(); renderPreview(); search.focus();
+    try { await refresh(); selected = images.find(image => image.id === mapping?.imageId) || selected; crop = library.normalizeCrop(mapping?.crop ?? selected.defaultCrop); background = library.normalizeBackground(mapping?.background, selected); renderGrid(); renderPreview(); }
+    catch (err) { message.textContent = err.message || 'Could not load your images.'; }
   }
-
-  root.picker = {
-    openPicker,
-    closePicker
-  };
+  globalThis.Mikuvas.picker = { openPicker, closePicker };
 })();

@@ -1,251 +1,13 @@
-/* Background Service Worker (Chrome MV3) / Event Page (Firefox MV3) */
+/* Mikuvas background: permission registration and serialised local library writes. */
 (() => {
   'use strict';
-
-  if (typeof importScripts === 'function' && !globalThis.CanvasLoL?.utils) {
-    importScripts(
-      '../shared/browser-api.js',
-      '../shared/fallback-champions.js',
-      '../shared/utils.js'
-    );
-  }
-
-  const root = globalThis.CanvasLoL;
-  const { api, utils, FALLBACK_CHAMPIONS, FALLBACK_DDRAGON_VERSION } = root;
-
-  const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
-  const CACHE_SCHEMA_VERSION = 4;
-  const CUSTOM_EARLY_SCRIPT_ID = 'canvas-lol-custom-early';
-  const CUSTOM_MAIN_SCRIPT_ID = 'canvas-lol-custom-origins';
-  const CDRAGON_CHAMPION_URL =
-    'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champions';
-
-  // All theme CSS runs at document_start so sidebars, cards & placeholders never flash white
-  const EARLY_CSS = [
-    'styles/early-paint.css',
-    'styles/hextech-tokens.css',
-    'styles/gallery.css',
-    'styles/canvas-subpages.css'
-  ];
+  if (typeof importScripts === 'function') importScripts('../shared/browser-api.js', '../shared/utils.js', '../shared/official-types.js', '../shared/image-library.js');
+  const { api, utils, imageLibrary: library } = globalThis.Mikuvas;
+  const CUSTOM_EARLY_SCRIPT_ID = 'mikuvas-custom-early';
+  const CUSTOM_MAIN_SCRIPT_ID = 'mikuvas-custom-origins';
+  const EARLY_CSS = ['styles/early-paint.css','styles/hextech-tokens.css','styles/gallery.css','styles/canvas-subpages.css','styles/mikuvas.css'];
   const EARLY_JS = ['content/early-theme.js'];
-
-  const CONTENT_JS = [
-    'shared/browser-api.js',
-    'shared/fallback-champions.js',
-    'shared/utils.js',
-    'content/canvas-api.js',
-    'content/contrast-guard.js',
-    'content/lol-icons.js',
-    'content/picker.js',
-    'content/gallery.js',
-    'content/content.js'
-  ];
-
-  async function getChampionRoster(forceRefresh = false) {
-    const stored = await api.storage.get(['ddragonCache']);
-    const cache = stored?.ddragonCache;
-
-    if (
-      !forceRefresh &&
-      cache &&
-      cache.schemaVersion === CACHE_SCHEMA_VERSION &&
-      Array.isArray(cache.champions) &&
-      cache.champions.length > 0 &&
-      Date.now() - (cache.fetchedAt || 0) < CACHE_TTL_MS
-    ) {
-      return {
-        version: cache.version,
-        champions: cache.champions,
-        source: 'cache'
-      };
-    }
-
-    try {
-      const verRes = await fetch('https://ddragon.leagueoflegends.com/api/versions.json');
-      if (!verRes.ok) throw new Error(`Versions HTTP ${verRes.status}`);
-      const versions = await verRes.json();
-      const latestVersion = Array.isArray(versions) && versions[0] ? versions[0] : FALLBACK_DDRAGON_VERSION;
-
-      const champRes = await fetch(
-        `https://ddragon.leagueoflegends.com/cdn/${encodeURIComponent(latestVersion)}/data/en_US/champion.json`
-      );
-      if (!champRes.ok) throw new Error(`Champions HTTP ${champRes.status}`);
-      const champJson = await champRes.json();
-
-      const rawMap = champJson?.data || {};
-      const champions = Object.values(rawMap)
-        .map((c) => ({
-          id: c.id,
-          key: String(c.key || ''),
-          name: c.name,
-          title: c.title || '',
-          tags: Array.isArray(c.tags) ? c.tags : []
-        }))
-        .sort((a, b) => a.name.localeCompare(b.name));
-
-      if (champions.length === 0) {
-        throw new Error('Empty champion roster returned from Data Dragon');
-      }
-
-      const existingSkins =
-        cache?.schemaVersion === CACHE_SCHEMA_VERSION && cache.version === latestVersion && cache.skins
-          ? cache.skins
-          : {};
-
-      await api.storage.set({
-        ddragonCache: {
-          schemaVersion: CACHE_SCHEMA_VERSION,
-          version: latestVersion,
-          champions,
-          skins: existingSkins,
-          fetchedAt: Date.now()
-        }
-      });
-
-      return { version: latestVersion, champions, source: 'ddragon' };
-    } catch (err) {
-      if (cache && Array.isArray(cache.champions) && cache.champions.length > 0) {
-        return { version: cache.version, champions: cache.champions, source: 'stale-cache' };
-      }
-      return {
-        version: FALLBACK_DDRAGON_VERSION,
-        champions: FALLBACK_CHAMPIONS,
-        source: 'fallback',
-        warning: err?.message || 'Offline fallback'
-      };
-    }
-  }
-
-  /**
-   * Fetch verified skins (tileUrl, loadScreenUrl, splashUrl) for a champion.
-   * Chromas are intentionally omitted so only full-bleed skins are shown.
-   */
-  async function getChampionSkins(champId, providedKey) {
-    if (!champId) {
-      return {
-        version: FALLBACK_DDRAGON_VERSION,
-        skins: [{ id: 0, num: 0, name: 'Default', tileUrl: '', loadScreenUrl: '', splashUrl: '' }]
-      };
-    }
-
-    const roster = await getChampionRoster(false);
-    const version = roster.version || FALLBACK_DDRAGON_VERSION;
-    const champRecord = roster.champions.find((c) => c.id === champId);
-    const numericKey = String(providedKey || champRecord?.key || '').trim();
-
-    const stored = await api.storage.get(['ddragonCache']);
-    const cache = stored?.ddragonCache || {
-      schemaVersion: CACHE_SCHEMA_VERSION,
-      version,
-      champions: roster.champions,
-      skins: {},
-      fetchedAt: Date.now()
-    };
-
-    if (
-      cache.schemaVersion === CACHE_SCHEMA_VERSION &&
-      cache.skins &&
-      Array.isArray(cache.skins[champId]) &&
-      cache.skins[champId].length > 0
-    ) {
-      return { version, skins: cache.skins[champId], source: 'cache' };
-    }
-
-    // 1. Primary: CommunityDragon LCU per-champion JSON (has hand-cropped tilePath)
-    if (numericKey) {
-      try {
-        const res = await fetch(`${CDRAGON_CHAMPION_URL}/${encodeURIComponent(numericKey)}.json`);
-        if (!res.ok) throw new Error(`CDragon HTTP ${res.status}`);
-        const data = await res.json();
-        const rawSkins = Array.isArray(data?.skins) ? data.skins : [];
-
-        const skins = rawSkins
-          .filter((s) => s && s.id != null)
-          .map((s) => {
-            const skinId = Number(s.id);
-            const num = skinId % 1000;
-            const skinName = s.isBase ? 'Default' : (s.name || `Skin ${num}`);
-            const tileUrl =
-              utils.resolveCdragonAssetUrl(s.tilePath) ||
-              utils.getDefaultTileUrl(numericKey, num, champId);
-            const loadScreenUrl =
-              utils.resolveCdragonAssetUrl(s.loadScreenPath) || utils.getLoadingArtUrl(champId, num);
-            const splashUrl =
-              utils.resolveCdragonAssetUrl(s.splashPath) || utils.getSplashArtUrl(champId, num);
-
-            return {
-              id: skinId,
-              num,
-              name: skinName,
-              tileUrl,
-              loadScreenUrl,
-              splashUrl
-            };
-          });
-
-        if (skins.length > 0) {
-          cache.schemaVersion = CACHE_SCHEMA_VERSION;
-          cache.skins = cache.skins || {};
-          cache.skins[champId] = skins;
-          await api.storage.set({ ddragonCache: cache });
-          return { version, skins, source: 'cdragon' };
-        }
-      } catch {
-        // Fall through cleanly to Data Dragon fallback
-      }
-    }
-
-    // 2. Fallback: Riot Data Dragon champion detail JSON
-    try {
-      const res = await fetch(
-        `https://ddragon.leagueoflegends.com/cdn/${encodeURIComponent(version)}/data/en_US/champion/${encodeURIComponent(champId)}.json`
-      );
-      if (!res.ok) throw new Error(`DDragon detail HTTP ${res.status}`);
-      const json = await res.json();
-      const detail = json?.data?.[champId];
-      const skins = Array.isArray(detail?.skins)
-        ? detail.skins.map((s) => {
-            const num = Number(s.num) || 0;
-            return {
-              id: Number(s.id) || num,
-              num,
-              name: s.name === 'default' ? 'Default' : s.name,
-              tileUrl: utils.getDefaultTileUrl(numericKey, num, champId),
-              loadScreenUrl: utils.getLoadingArtUrl(champId, num),
-              splashUrl: utils.getSplashArtUrl(champId, num)
-            };
-          })
-        : [{
-            id: 0,
-            num: 0,
-            name: 'Default',
-            tileUrl: utils.getDefaultTileUrl(numericKey, 0, champId),
-            loadScreenUrl: utils.getLoadingArtUrl(champId, 0),
-            splashUrl: utils.getSplashArtUrl(champId, 0)
-          }];
-
-      cache.schemaVersion = CACHE_SCHEMA_VERSION;
-      cache.skins = cache.skins || {};
-      cache.skins[champId] = skins;
-      await api.storage.set({ ddragonCache: cache });
-
-      return { version, skins, source: 'ddragon' };
-    } catch {
-      return {
-        version,
-        skins: [{
-          id: 0,
-          num: 0,
-          name: 'Default',
-          tileUrl: utils.getDefaultTileUrl(numericKey, 0, champId),
-          loadScreenUrl: utils.getLoadingArtUrl(champId, 0),
-          splashUrl: utils.getSplashArtUrl(champId, 0)
-        }],
-        source: 'fallback'
-      };
-    }
-  }
-
+  const CONTENT_JS = ['shared/browser-api.js','shared/utils.js','shared/official-types.js','shared/image-library.js','content/canvas-api.js','content/contrast-guard.js','content/picker.js','content/gallery.js','content/content.js'];
   async function syncCustomOriginScripts() {
     try {
       const stored = await api.storage.get(['customOrigins']);
@@ -308,61 +70,62 @@
     }
   }
 
-  async function handleMessage(message) {
-    switch (message?.type) {
-      case 'GET_CHAMPIONS': {
-        const data = await getChampionRoster(Boolean(message.forceRefresh));
-        return { ok: true, ...data };
+
+  async function changeLibrary(message) {
+    const stored = await api.storage.get(['imageLibrary','favouriteIds','courseMappings','savedPresets']);
+    let images = library.getImages(stored).filter(image => !image.builtin);
+    let favourites = Array.isArray(stored.favouriteIds) ? stored.favouriteIds : [];
+    const mappings = { ...(stored.courseMappings || {}) };
+    const exists = id => library.builtins.some(image => image.id === id) || images.some(image => image.id === id);
+    switch (message.type) {
+      case 'ADD_IMAGE': {
+        const image = library.validateUpload(message.image);
+        if (typeof image.id !== 'string' || !/^upload-[a-z0-9-]+$/.test(image.id)) throw new Error('Invalid image identifier.');
+        if (exists(image.id)) throw new Error('This image is already in your library.');
+        if (images.length >= library.MAX_IMAGES) throw new Error('Your library holds up to 30 uploads. Delete one to add another.');
+        if (JSON.stringify([...images, image]).length > library.MAX_LIBRARY_CHARS) throw new Error('Your image library is full. Delete an upload to free some space.');
+        await api.storage.set({ imageLibrary:[...images, image] }); break;
       }
-      case 'GET_CHAMPION_SKINS': {
-        const data = await getChampionSkins(message.champId, message.champKey);
-        return { ok: true, ...data };
+      case 'FAVORITE_IMAGE':
+        if (!exists(message.imageId)) throw new Error('This image is no longer in your library.');
+        favourites = favourites.includes(message.imageId) ? favourites.filter(id => id !== message.imageId) : [...favourites, message.imageId];
+        await api.storage.set({ favouriteIds:favourites }); break;
+      case 'DELETE_IMAGE': {
+        if (library.builtins.some(image => image.id === message.imageId)) throw new Error('Built-in Miku artwork cannot be deleted.');
+        const prune = entries => Object.fromEntries(Object.entries(entries || {}).filter(([, mapping]) => mapping.imageId !== message.imageId));
+        await api.storage.set({ imageLibrary:images.filter(image => image.id !== message.imageId), favouriteIds:favourites.filter(id => id !== message.imageId), courseMappings:prune(mappings), savedPresets:(stored.savedPresets || []).map(preset => ({ ...preset, courseMappings:prune(preset.courseMappings) })) }); break;
       }
-      case 'SYNC_CUSTOM_ORIGINS': {
-        return syncCustomOriginScripts();
+      case 'SAVE_MAPPING':
+      case 'RESET_MAPPING': {
+        if (typeof message.courseKey !== 'string' || message.courseKey.length > 400 || !/^https?:\/\/[^/]+::(?:[0-9]+|card_[0-9]+)$/.test(message.courseKey)) throw new Error('Invalid Canvas course.');
+        if (message.type === 'RESET_MAPPING') delete mappings[message.courseKey];
+        else {
+          if (!exists(message.mapping?.imageId)) throw new Error('This image was removed. Please choose another.');
+          const image = library.getImages(stored).find(image => image.id === message.mapping.imageId);
+          mappings[message.courseKey] = { imageId:message.mapping.imageId, crop:library.normalizeCrop(message.mapping.crop), background:library.normalizeBackground(message.mapping.background, image) };
+        }
+        await api.storage.set({ courseMappings:mappings }); break;
       }
-      case 'INJECT_CURRENT_TAB': {
-        return injectIntoTab(message.tabId);
-      }
-      default:
-        return { ok: false, error: 'Unknown message type' };
+      default: throw new Error('Unknown image action.');
     }
+    return { ok:true };
   }
-
-  if (api.runtime.onMessage) {
-    api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-      if (!message || !message.type) return false;
-      handleMessage(message)
-        .then((res) => sendResponse(res))
-        .catch((err) => sendResponse({ ok: false, error: err?.message || String(err) }));
-      return true;
-    });
-  }
-
-  if (api.runtime.onInstalled) {
-    api.runtime.onInstalled.addListener(async () => {
-      const stored = await api.storage.get(['settings']);
-      const existing = stored?.settings || {};
-      const validSize = utils.CARD_SIZES.includes(existing.cardSize) ? existing.cardSize : 'canvas';
-      const merged = {
-        ...utils.DEFAULT_SETTINGS,
-        enabled: existing.enabled !== undefined ? existing.enabled : true,
-        themeSubpages: existing.themeSubpages !== undefined ? existing.themeSubpages : true,
-        showMasteryGrades: existing.showMasteryGrades !== undefined ? existing.showMasteryGrades : true,
-        lolCursor: existing.lolCursor !== undefined ? existing.lolCursor : true,
-        lolIcons: existing.lolIcons !== undefined ? existing.lolIcons : true,
-        cardSize: validSize,
-        shuffleSeed: Number(existing.shuffleSeed) || 0
-      };
-      await api.storage.set({ settings: merged });
-      await syncCustomOriginScripts();
-      getChampionRoster(false).catch(() => {});
-    });
-  }
-
-  if (api.runtime.onStartup) {
-    api.runtime.onStartup.addListener(() => {
-      syncCustomOriginScripts().catch(() => {});
-    });
-  }
+  let pending = Promise.resolve();
+  api.runtime.onMessage?.addListener((message, sender, sendResponse) => {
+    if (!message?.type) return false;
+    let task;
+    if (message.type === 'SYNC_CUSTOM_ORIGINS') task = () => syncCustomOriginScripts();
+    else if (message.type === 'INJECT_CURRENT_TAB') task = () => injectIntoTab(message.tabId);
+    else task = () => changeLibrary(message);
+    const result = pending.then(task);
+    pending = result.catch(() => {});
+    result.then(sendResponse).catch(error => sendResponse({ ok:false, error:error.message || 'Could not save changes.' }));
+    return true;
+  });
+  api.runtime.onInstalled?.addListener(async () => {
+    const stored = await api.storage.get(['settings']);
+    await api.storage.set({ settings:{ ...utils.DEFAULT_SETTINGS, ...stored.settings, lolCursor:false, lolIcons:false } });
+    await syncCustomOriginScripts();
+  });
+  api.runtime.onStartup?.addListener(() => { syncCustomOriginScripts().catch(() => {}); });
 })();

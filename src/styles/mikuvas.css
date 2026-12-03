@@ -1,0 +1,91 @@
+/* Mikuvas image library. Shared Canvas selectors retain the upstream namespace. */
+[data-miku-background="aurora"] {
+  --miku-scene: repeating-linear-gradient(0deg, transparent 0 27px, #ffffff38 28px 29px), radial-gradient(ellipse at 95% 5%, #efa8db 0%, transparent 60%), radial-gradient(ellipse at 5% 90%, #5bdacb 0%, transparent 65%), linear-gradient(135deg, #b7f3ef, #d7d1fa 65%, #ffdaec);
+}
+[data-miku-background="sakura"] {
+  --miku-scene: radial-gradient(circle at 18% 24%, #fff9 0 2px, transparent 3px), radial-gradient(ellipse at 100% 0%, #f7b5d7 0%, transparent 65%), radial-gradient(ellipse at 0% 90%, #ffd5ad 0%, transparent 65%), linear-gradient(135deg, #fce5f1, #e3d3fa);
+}
+html[data-lol-canvas-theme="active"] .ic-DashboardCard[data-miku-background] .ic-DashboardCard__header_hero,
+html[data-lol-canvas-theme="active"] .ic-DashboardCard[data-miku-background] .ic-DashboardCard__header-hero,
+.miku-crop-frame[data-miku-background] {
+  background-image: var(--lol-champ-art, none), var(--miku-scene, none) !important;
+  background-size: var(--miku-art-size, cover), cover, cover, cover, cover !important;
+  background-position: var(--miku-art-position, center 20%), center, center, center, center !important;
+  background-blend-mode: multiply, normal, normal, normal, normal;
+  background-repeat: no-repeat;
+}
+html[data-lol-canvas-theme="active"] .ic-DashboardCard[data-miku-background="original"] .ic-DashboardCard__header_hero,
+html[data-lol-canvas-theme="active"] .ic-DashboardCard[data-miku-background="original"] .ic-DashboardCard__header-hero,
+.miku-crop-frame[data-miku-background="original"] { background-blend-mode: normal; }
+.miku-thumbnail { width: 100%; background-color: #15272d; background-image: var(--miku-scene, none); }
+.miku-thumbnail[data-miku-background="aurora"] img,
+.miku-thumbnail[data-miku-background="sakura"] img { mix-blend-mode: multiply; }
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header_hero,
+html[data-lol-canvas-theme="active"] .ic-DashboardCard__header-hero {
+  background-size: var(--miku-art-size, cover) !important;
+  background-position: var(--miku-art-position, center 20%) !important;
+}
+html[data-lol-canvas-theme="active"] .ic-DashboardCard { border-radius: 14px !important; }
+html[data-lol-canvas-theme="active"] .lol-card-picker-btn { color: #8befdf !important; }
+#lol-canvas-picker-root { padding: 20px; color-scheme: dark; }
+#lol-canvas-picker-root *, #lol-canvas-picker-root *::before, #lol-canvas-picker-root *::after { box-sizing: border-box; }
+#lol-canvas-picker-root button, #lol-canvas-picker-root input { font: inherit; }
+#lol-canvas-picker-root button { padding: 9px 13px; border: 1px solid #36505a; border-radius: 9px; background: #1e343c; color: #e9fffa; cursor: pointer; line-height: 1.3; box-shadow: none; text-shadow: none; }
+#lol-canvas-picker-root button:hover { border-color: #71e9d7; background: #27454e; }
+#lol-canvas-picker-root button:disabled { cursor: wait; opacity: .55; }
+#lol-canvas-picker-root :focus-visible { outline: 2px solid #ff8cc4; outline-offset: 3px; }
+#lol-canvas-picker-root h2, #lol-canvas-picker-root h3 { color: #f0fffc; font-family: inherit; line-height: 1.3; margin: 5px 0; }
+#lol-canvas-picker-root h2 { font-size: 21px; }
+#lol-canvas-picker-root h3 { font-size: 17px; overflow-wrap: anywhere; }
+#lol-canvas-picker-root .miku-primary { background: #71e9d7; border-color: #71e9d7; color: #0a2423; font-weight: 700; }
+#lol-canvas-picker-root .miku-primary:hover { background: #adf9e9; }
+.miku-picker { width: min(990px, 100%); max-height: calc(100dvh - 40px); display: flex; flex-direction: column; background: #101e23; border: 1px solid #3d706f; border-radius: 20px; overflow: hidden; box-shadow: 0 25px 100px #0009; }
+.miku-picker-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 26px; border-bottom: 1px solid #2c4249; background: linear-gradient(110deg,#183c40,#192630); }
+.miku-picker-header > div { min-width: 0; }
+.miku-picker-header h2 { overflow-wrap: anywhere; }
+.miku-eyebrow { color: #85ecd9; font-size: 11px; letter-spacing: .16em; font-weight: 700; }
+#lol-canvas-picker-root .miku-close { padding: 4px 12px; font-size: 26px; flex-shrink: 0; }
+.miku-picker-body { display: grid; grid-template-columns: minmax(0,1fr) 330px; min-height: 0; overflow: auto; }
+.miku-library { padding: 22px; border-right: 1px solid #2c4249; min-width: 0; }
+.miku-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.miku-toolbar input[type="search"] { width: 100%; margin: 0; padding: 11px 13px; background: #0a1215; color: #f0fffc; border: 1px solid #36505a; border-radius: 9px; height: auto; }
+#lol-canvas-picker-root .miku-toolbar select { width: 100%; height: auto; margin: 0; padding: 10px 12px; border: 1px solid #36505a; border-radius: 9px; background: #1e343c; color: #e9fffa; font: inherit; }
+.miku-library > .miku-hint a { color: #85ecd9 !important; }
+.miku-toolbar button[aria-pressed="true"] { border-color: #ff8cc4 !important; color: #ffb3d7 !important; }
+.miku-image-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(120px,1fr)); align-content: start; gap: 12px; margin: 20px 0; max-height: 400px; overflow-y: auto; padding: 4px; }
+#lol-canvas-picker-root .miku-image-tile { display: flex; flex-direction: column; padding: 0; overflow: hidden; text-align: left; min-width: 0; }
+.miku-image-tile img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 20%; background: #fff; }
+.miku-thumbnail img { background: transparent; }
+.miku-image-tile span { padding: 10px; font-size: 12px; overflow-wrap: anywhere; }
+#lol-canvas-picker-root .miku-image-tile.selected { border: 2px solid #71e9d7; }
+.miku-editor { min-width: 0; padding: 22px; background: #0c191e; }
+.miku-crop-frame { width: 100%; aspect-ratio: 262 / 220; border-radius: 12px; overflow: hidden; background-color: #15272d; background-repeat: no-repeat; position: relative; cursor: grab; touch-action: none; }
+.miku-crop-frame:active { cursor: grabbing; }
+.miku-crop-frame.portrait { aspect-ratio: 248 / 302; }
+.miku-preview-title { position: absolute; bottom: 0; left: 0; right: 0; padding: 45px 15px 14px; color: #fff; background: linear-gradient(transparent,#0a1215ed); font-size: 18px; font-weight: 700; line-height: 1.3; pointer-events: none; }
+.miku-hint { font-size: 12px; line-height: 1.5; color: #abc5ce; margin: 10px 0; }
+.miku-slider-label { display: block; font-size: 12px; color: #c9e2e7; margin: 9px 0; }
+.miku-slider-label input { display: block; width: 100%; accent-color: #71e9d7; margin: 8px 0; }
+.miku-background-label { display: block; margin-top: 14px; font-size: 12px; color: #c9e2e7; }
+#lol-canvas-picker-root .miku-background-label select { display: block; width: 100%; margin: 7px 0 0; padding: 9px; border: 1px solid #36505a; border-radius: 9px; background: #1e343c; color: #e9fffa; font: inherit; }
+.miku-image-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; }
+#lol-canvas-picker-root .miku-image-actions button { font-size: 12px; }
+#lol-canvas-picker-root .miku-danger { color: #ffafbf; }
+.miku-credit { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 10px; color: #a3bdc7; line-height: 1.5; }
+.miku-credit > span:first-child { width: 100%; }
+.miku-credit a { color: #85ecd9 !important; text-decoration: underline; }
+.miku-picker-footer { display: flex; justify-content: space-between; gap: 12px; padding: 16px 24px; border-top: 1px solid #2c4249; flex-shrink: 0; }
+.miku-empty { grid-column: 1 / -1; color: #abc5ce; font-size: 13px; line-height: 1.6; padding: 25px 8px; }
+@media (max-width: 720px) {
+  #lol-canvas-picker-root { padding: 8px; }
+  .miku-picker { max-height: calc(100dvh - 16px); border-radius: 13px; }
+  .miku-picker-body { grid-template-columns: 1fr; }
+  .miku-library { border-right: 0; border-bottom: 1px solid #2c4249; }
+  .miku-image-grid { max-height: 190px; }
+  .miku-crop-frame { max-width: 300px; margin-inline: auto; }
+  .miku-picker-footer { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-lol-canvas-theme="active"] .ic-DashboardCard,
+  html[data-lol-canvas-theme="active"] .ic-DashboardCard__header_hero { transition: none !important; animation: none !important; }
+}

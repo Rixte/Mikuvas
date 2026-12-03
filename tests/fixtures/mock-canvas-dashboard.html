@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../src/styles/hextech-tokens.css" />
   <link rel="stylesheet" href="../../src/styles/gallery.css" />
   <link rel="stylesheet" href="../../src/styles/canvas-subpages.css" />
+  <link rel="stylesheet" href="../../src/styles/mikuvas.css" />
   <script src="../../src/content/early-theme.js"></script>
 
   <!-- Base Vanilla Canvas-like layout styles (active when extension is toggled OFF) -->
@@ -364,118 +365,35 @@
     <span>Mock Harness:</span>
     <button type="button" id="harness-toggle">Toggle ON/OFF</button>
     <button type="button" id="harness-size">Cycle Size</button>
-    <button type="button" id="harness-mastery">Toggle Mastery</button>
-    <button type="button" id="harness-cursor">Toggle Cursor</button>
-    <button type="button" id="harness-icons">Toggle LoL Icons</button>
+    <button type="button" id="harness-mastery">Toggle Grades</button>
   </div>
 
-  <script>
-    const mockStore = {
-      settings: {
-        enabled: true,
-        themeSubpages: true,
-        showMasteryGrades: true,
-        lolCursor: true,
-        lolIcons: true,
-        cardSize: 'canvas',
-        shuffleSeed: 0
-      },
-      courseMappings: {}
-    };
-    const mockListeners = [];
-    window.chrome = {
-      storage: {
-        local: {
-          get: async (keys) => {
-            const out = {};
-            for (const k of Array.isArray(keys) ? keys : [keys]) out[k] = mockStore[k];
-            return out;
-          },
-          set: async (items) => {
-            const changes = {};
-            for (const [k, v] of Object.entries(items)) {
-              changes[k] = { oldValue: mockStore[k], newValue: v };
-              mockStore[k] = v;
-            }
-            for (const fn of mockListeners) fn(changes, 'local');
-          }
-        },
-        onChanged: { addListener: (fn) => mockListeners.push(fn) }
-      },
-      runtime: {
-        sendMessage: async (msg) => {
-          if (msg.type === 'GET_CHAMPIONS') {
-            return { ok: true, version: '15.2.1', champions: window.CanvasLoL.FALLBACK_CHAMPIONS };
-          }
-          if (msg.type === 'GET_CHAMPION_SKINS') {
-            const id = msg.champId;
-            const key = msg.champKey || '103';
-            return {
-              ok: true,
-              version: '15.2.1',
-              skins: [
-                {
-                  id: Number(key) * 1000,
-                  num: 0,
-                  name: 'Default',
-                  tileUrl: `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-tiles/${key}/${Number(key) * 1000}.jpg`,
-                  loadScreenUrl: `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${id}_0.jpg`,
-                  splashUrl: `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${id}_0.jpg`
-                },
-                {
-                  id: Number(key) * 1000 + 27,
-                  num: 27,
-                  name: 'Spirit Blossom',
-                  tileUrl: `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-tiles/${key}/${Number(key) * 1000 + 27}.jpg`,
-                  loadScreenUrl: `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${id}_27.jpg`,
-                  splashUrl: `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${id}_27.jpg`
-                }
-              ]
-            };
-          }
-          return { ok: false };
-        },
-        onMessage: { addListener: () => {} }
-      }
-    };
-  </script>
-
+  <script src="mock-browser.js"></script>
   <script src="../../src/shared/browser-api.js"></script>
-  <script src="../../src/shared/fallback-champions.js"></script>
   <script src="../../src/shared/utils.js"></script>
+  <script src="../../src/shared/official-types.js"></script>
+  <script src="../../src/shared/image-library.js"></script>
+  <script src="../../src/background/background.js"></script>
   <script src="../../src/content/canvas-api.js"></script>
   <script>
-    window.CanvasLoL.canvasApi.fetchCourseGrades = async () => new Map([
-      ['10101', { score: 96.4, grade: 'A' }],
-      ['10102', { score: 91.2, grade: 'A-' }],
-      ['10103', { score: 86.5, grade: 'B+' }],
-      ['10104', { score: 78.0, grade: 'C+' }]
+    window.Mikuvas.canvasApi.fetchCourseGrades = async () => new Map([
+      ['10101', { score:96.4, grade:'A' }], ['10102', { score:91.2, grade:'A-' }],
+      ['10103', { score:86.5, grade:'B+' }], ['10104', { score:78, grade:'C+' }]
     ]);
   </script>
   <script src="../../src/content/contrast-guard.js"></script>
-  <script src="../../src/content/lol-icons.js"></script>
   <script src="../../src/content/picker.js"></script>
   <script src="../../src/content/gallery.js"></script>
   <script src="../../src/content/content.js"></script>
   <script>
-    document.getElementById('harness-toggle').addEventListener('click', () => {
-      const next = { ...mockStore.settings, enabled: !mockStore.settings.enabled };
-      window.chrome.storage.local.set({ settings: next });
-    });
-    const sizes = ['canvas', 'compact', 'portrait'];
-    document.getElementById('harness-size').addEventListener('click', () => {
-      const idx = (sizes.indexOf(mockStore.settings.cardSize) + 1) % sizes.length;
-      window.chrome.storage.local.set({ settings: { ...mockStore.settings, cardSize: sizes[idx] } });
-    });
-    document.getElementById('harness-mastery').addEventListener('click', () => {
-      window.chrome.storage.local.set({ settings: { ...mockStore.settings, showMasteryGrades: !mockStore.settings.showMasteryGrades } });
-    });
-    document.getElementById('harness-cursor').addEventListener('click', () => {
-      window.chrome.storage.local.set({ settings: { ...mockStore.settings, lolCursor: !mockStore.settings.lolCursor } });
-    });
-    document.getElementById('harness-icons').addEventListener('click', () => {
-      window.chrome.storage.local.set({ settings: { ...mockStore.settings, lolIcons: !mockStore.settings.lolIcons } });
-    });
+    async function changeSettings(change) {
+      const stored=await chrome.storage.local.get(['settings']);
+      const settings={...Mikuvas.utils.DEFAULT_SETTINGS,...stored.settings};
+      await chrome.storage.local.set({settings:{...settings,...change(settings)}});
+    }
+    document.getElementById('harness-toggle').onclick=()=>changeSettings(s=>({enabled:!s.enabled}));
+    document.getElementById('harness-size').onclick=()=>changeSettings(s=>({cardSize:['canvas','compact','portrait'][(['canvas','compact','portrait'].indexOf(s.cardSize)+1)%3]}));
+    document.getElementById('harness-mastery').onclick=()=>changeSettings(s=>({showMasteryGrades:!s.showMasteryGrades}));
   </script>
 </body>
 </html>

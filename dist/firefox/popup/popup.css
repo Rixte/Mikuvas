@@ -1,11 +1,11 @@
 :root {
-  --bg-void: #050c15;
-  --bg-panel: #0d1828;
-  --bg-elevated: #132236;
+  --bg-void: #0a1215;
+  --bg-panel: #15272d;
+  --bg-elevated: #1e343c;
   --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-gold: rgba(200, 155, 60, 0.34);
-  --gold-bright: #f5efe2;
-  --gold: #d4aa52;
+  --border-gold: rgba(57, 197, 187, 0.34);
+  --gold-bright: #e9fffa;
+  --gold: #71e9d7;
   --cyan: #14d9ca;
   --cyan-bright: #5ff2e6;
   --cyan-soft: rgba(20, 217, 202, 0.16);
@@ -32,7 +32,7 @@ body {
 .popup-shell {
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #08121f 0%, #050c15 100%);
+  background: linear-gradient(180deg, #101e23 0%, #0a1215 100%);
 }
 
 .popup-header {
@@ -41,7 +41,7 @@ body {
   justify-content: space-between;
   padding: 13px 15px;
   border-bottom: 1px solid var(--border-subtle);
-  background: #08121f;
+  background: #101e23;
 }
 
 .brand {
@@ -296,7 +296,7 @@ body {
 
 .btn-cyan-sm:hover {
   background: var(--cyan);
-  color: #050c15;
+  color: #0a1215;
 }
 
 .btn-icon-danger {
@@ -351,7 +351,7 @@ body {
 
 .btn-cyan:hover {
   background: var(--cyan);
-  color: #050c15;
+  color: #0a1215;
 }
 
 .domain-list {
@@ -406,7 +406,7 @@ body {
   gap: 7px;
   padding: 10px 14px;
   border-top: 1px solid var(--border-subtle);
-  background: #08121f;
+  background: #101e23;
 }
 
 .btn-ghost {
@@ -431,3 +431,7 @@ body {
   border-color: var(--danger);
   color: #ffb8b8;
 }
+
+[hidden] { display:none !important; }
+a { color:#8befdf; }
+.panel { border-radius:12px; }

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const root = (globalThis.CanvasLoL = globalThis.CanvasLoL || {});
+  const root = (globalThis.Mikuvas = globalThis.Mikuvas || {});
   const { utils } = root;
 
   function isCanvasPage() {

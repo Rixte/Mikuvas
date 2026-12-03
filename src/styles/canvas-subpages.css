@@ -1,4 +1,4 @@
-/* Canvas LoL — Comprehensive Full-Canvas Multi-Tab Dark Theme
+/* Mikuvas — Comprehensive Full-Canvas Multi-Tab Dark Theme
  * Loaded at document_start so sidebars, nav rails, trays, and all Canvas tabs
  * render dark from frame 0 with crisp WCAG AA+ contrast everywhere.
  * Preserves TinyMCE editors, SpeedGrader, and native color swatches.
@@ -13,9 +13,9 @@ html[data-lol-canvas-theme="active"][data-lol-subpages="active"] {
   --ic-brand-font-color-dark-lightened-30: #9eb0c4;
   --ic-link-color: #6ce8dd;
   --ic-link-color-darkened-10: #5ff2e6;
-  --ic-brand-global-nav-bgd: #08121f;
-  --ic-brand-global-nav-ic-icon-svg-fill: #e2cc97;
-  --ic-brand-global-nav-ic-icon-svg-fill--active: #d4aa52;
+  --ic-brand-global-nav-bgd: #101e23;
+  --ic-brand-global-nav-ic-icon-svg-fill: #8befdf;
+  --ic-brand-global-nav-ic-icon-svg-fill--active: #71e9d7;
   --ic-brand-global-nav-menu-item__text-color: #e8e3d8;
   --ic-brand-global-nav-menu-item__text-color--active: #ffffff;
 }

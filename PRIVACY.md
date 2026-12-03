@@ -1,30 +1,21 @@
-# Privacy Policy — Canvas LoL
+# Mikuvas privacy
 
-**Last Updated:** November 2026
+Mikuvas has no analytics, advertising, accounts or external artwork downloads.
 
-**Canvas LoL** ("the Extension") is committed to protecting your privacy. This policy explains what data the Extension accesses and how it is handled.
+Settings, uploaded images, favourites, course artwork choices and saved arrangements are saved in the browser's local extension storage. Images are resized and compressed locally before saving. They are not uploaded to Canvas or any external service and do not use browser sync. The Canvas page can see artwork displayed on it; browser-local storage does not make content rendered on a website secret from that website.
 
-## 1. No Personal Data Collection or External Tracking
-- Canvas LoL **does not collect, sell, transmit, or share** any personal information, browsing history, academic records, or analytics with the developer or any third-party servers.
-- The Extension contains **zero** analytics trackers, telemetry scripts, advertisements, or external user accounts.
+Only enabled/theme/card-size flags are cached in the Canvas site's localStorage to apply the dark shell early. Personal image data and the image library are not written to Canvas localStorage. Course artwork choices include the Canvas site's origin and course number.
 
-## 2. Local Browser Storage Only
-All user preferences and customizations are stored strictly **locally on your device** via `chrome.storage.local` / `browser.storage.local` (and a minimal theme flag in same-origin `localStorage` to prevent bright-white flashes on page load):
-- Theme & feature toggles (enabled state, subpage theming, card size, Champion Mastery grades toggle, LoL cursor toggle, LoL icons toggle)
-- Your chosen Champion & Skin assignments per course ID
-- Your saved custom Champion Presets
-- Custom university Canvas domains you explicitly authorize
-- Cached public League of Legends champion & skin metadata (24-hour TTL)
+If course grades are enabled, the extension requests course scores from the current Canvas site using the existing signed-in session. Scores are kept in memory for badges and are not sent elsewhere. Disable Course Grades in the popup to stop requests on future page loads.
 
-## 3. Read-Only Same-Origin Canvas API Access
-When the optional **Champion Mastery Grades** feature is enabled, the Extension sends a single read-only, same-origin `GET` request to your Canvas LMS instance (`/api/v1/users/self/courses?include[]=total_scores&enrollment_state[]=active`) using your existing browser session solely to display local Mastery badges (M2–M7) on your course cards. Course grades **never leave your browser** and are never written to external servers.
+## Permissions
 
-## 4. Public Static Asset Requests
-To display League of Legends champion portraits and skin artwork without bloating the extension package, the Extension fetches public, unauthenticated JSON catalogs and images from:
-- `https://ddragon.leagueoflegends.com` (Riot Games Data Dragon CDN)
-- `https://raw.communitydragon.org` (CommunityDragon public game asset mirror)
+- `storage`: local settings, image library, favourites, course choices and presets.
+- `scripting`: apply the theme to university domains the user enables.
+- `activeTab`: identify the current university address when opening the popup.
+- `https://*.instructure.com/*`: standard Canvas domains.
+- Optional HTTPS host access: requested only when the user adds a custom Canvas domain.
 
-No Canvas data, course names, or user identifiers are included in these requests.
+The packaged original Miku illustration loads from the extension. Source and license links open their respective websites only when clicked. Personal uploads are decoded and re-encoded locally as static WebP, JPEG or PNG data.
 
-## 5. Contact
-If you have questions about this privacy policy or how Canvas LoL handles local storage, please open an issue on [GitHub Issues](https://github.com/oilybikechain/canvasLOL/issues).
+Delete uploaded images through Outfit Select. Reset clears course assignments while keeping the image library. Removing the extension removes its extension storage; it may leave harmless theme flags in Canvas localStorage.

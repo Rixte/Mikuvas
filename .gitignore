@@ -11,7 +11,15 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
-.vscode/
+.vscode/*
+!.vscode/tasks.json
+
+# Local development previews
+test-results/
+
+# Private official artwork and personal unpacked builds are never release assets.
+.mikuvas-local/
+dist/personal/
 .idea/
 *.swp
 *.swo

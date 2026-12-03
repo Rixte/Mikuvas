@@ -9,14 +9,13 @@ labels: bug
 A clear and concise description of what went wrong.
 
 ### Where It Happened
-- **Browser & Version**: (e.g. Chrome 131, Firefox 132, Arc)
+- **Browser & Version**: (e.g. Vivaldi, Chrome, Edge or Firefox)
 - **Canvas Page**: (e.g. Dashboard, Modules, Assignments, Grades, Discussions, Course Options popover)
 - **Canvas Domain Type**: `*.instructure.com` or Custom University Domain
 - **Enabled Toggles**:
   - [ ] Theme All Canvas Pages
-  - [ ] Champion Mastery Grades
-  - [ ] League of Legends Cursor
-  - [ ] League of Legends Icons
+  - [ ] Course Grades
+  - [ ] Personal image upload or custom crop
   - Card Size: `Compact` / `Canvas Default` / `Tall Portrait`
 
 ### Steps to Reproduce

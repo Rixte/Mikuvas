@@ -1,315 +1,68 @@
 (() => {
   'use strict';
-
-  if (window.__canvasLoLInitialized) return;
-  window.__canvasLoLInitialized = true;
-
-  if (window.__canvasLoLEarlyObserver) {
-    try {
-      window.__canvasLoLEarlyObserver.disconnect();
-    } catch {
-      // ignore
-    }
-    delete window.__canvasLoLEarlyObserver;
-  }
-
-  const root = (globalThis.CanvasLoL = globalThis.CanvasLoL || {});
-  const { api, utils, canvasApi, contrastGuard, lolIcons, gallery, FALLBACK_CHAMPIONS, FALLBACK_DDRAGON_VERSION } = root;
-
-  const EARLY_STATE_KEY = '__canvas_lol_state';
-  const EARLY_ART_KEY = '__canvas_lol_art';
-
-  let state = {
-    settings: { ...utils.DEFAULT_SETTINGS },
-    courseMappings: {},
-    champions: FALLBACK_CHAMPIONS,
-    version: FALLBACK_DDRAGON_VERSION,
-    gradesMap: new Map(),
-    gradesFetched: false
-  };
-
-  let observer = null;
-  let renderTimer = null;
-  let contrastTimer = null;
-
-  function syncEarlyPaintHint() {
-    try {
-      window.localStorage.setItem(
-        EARLY_STATE_KEY,
-        JSON.stringify({
-          enabled: Boolean(state.settings.enabled),
-          themeSubpages: Boolean(state.settings.themeSubpages),
-          lolCursor: Boolean(state.settings.lolCursor),
-          cardSize: state.settings.cardSize || 'canvas'
-        })
-      );
-    } catch {
-      // Ignore storage errors in restricted frames
-    }
-  }
-
-  function syncEarlyArtCache(artCache) {
-    if (!artCache || Object.keys(artCache).length === 0) return;
-    try {
-      window.localStorage.setItem(EARLY_ART_KEY, JSON.stringify(artCache));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }
-
-  function applyThemeAttributes() {
+  if (window.__mikuvasInitialized) return;
+  window.__mikuvasInitialized = true;
+  const root = globalThis.Mikuvas;
+  const { api, utils, imageLibrary, canvasApi, contrastGuard, gallery } = root;
+  let state = { settings:{ ...utils.DEFAULT_SETTINGS }, courseMappings:{}, images:imageLibrary.builtins, favouriteIds:[], gradesMap:new Map() };
+  let renderTimer; let contrastTimer; let gradesRequested = false;
+  const courseKey = id => `${window.location.origin}::${id}`;
+  function applyTheme() {
     const html = document.documentElement;
+    for (const key of ['lolCanvasTheme','lolSubpages','lolCardSize','lolCursor']) delete html.dataset[key];
     if (state.settings.enabled) {
-      html.dataset.lolCanvasTheme = 'active';
-      html.dataset.lolCardSize = state.settings.cardSize || 'canvas';
-      if (state.settings.themeSubpages) {
-        html.dataset.lolSubpages = 'active';
-      } else {
-        delete html.dataset.lolSubpages;
-      }
-      if (state.settings.lolCursor) {
-        html.dataset.lolCursor = 'active';
-      } else {
-        delete html.dataset.lolCursor;
-      }
-    } else {
-      delete html.dataset.lolCanvasTheme;
-      delete html.dataset.lolSubpages;
-      delete html.dataset.lolCursor;
-      delete html.dataset.lolCardSize;
+      html.dataset.lolCanvasTheme = 'active'; html.dataset.lolCardSize = state.settings.cardSize;
+      if (state.settings.themeSubpages) html.dataset.lolSubpages = 'active';
     }
-    syncEarlyPaintHint();
+    try { localStorage.setItem('__mikuvas_state', JSON.stringify({ enabled:state.settings.enabled, themeSubpages:state.settings.themeSubpages, cardSize:state.settings.cardSize })); } catch { /* Restricted frames. */ }
   }
-
-  async function saveCourseMapping(courseId, mapping) {
-    state.courseMappings = {
-      ...state.courseMappings,
-      [courseId]: {
-        champId: mapping.champId,
-        champKey: mapping.champKey || '',
-        skinNum: Number(mapping.skinNum) || 0,
-        skinId: mapping.skinId ?? null,
-        skinName: mapping.skinName || 'Default',
-        tileUrl: mapping.tileUrl || '',
-        artUrl: mapping.artUrl || '',
-        splashUrl: mapping.splashUrl || ''
-      }
-    };
-    await api.storage.set({ courseMappings: state.courseMappings });
-    renderNow();
+  async function saveMapping(id, mapping) {
+    await imageLibrary.mutate('SAVE_MAPPING', { courseKey:courseKey(id), mapping });
+    const stored = await api.storage.get(['courseMappings']); state.courseMappings = stored.courseMappings || {}; renderNow();
   }
-
-  async function resetCourseMapping(courseId) {
-    const next = { ...state.courseMappings };
-    delete next[courseId];
-    state.courseMappings = next;
-    await api.storage.set({ courseMappings: next });
-    renderNow();
+  async function resetMapping(id) {
+    await imageLibrary.mutate('RESET_MAPPING', { courseKey:courseKey(id) });
+    const stored = await api.storage.get(['courseMappings']); state.courseMappings = stored.courseMappings || {}; renderNow();
   }
-
-  function scheduleContrastGuard(delay = 220) {
-    if (!contrastGuard) return;
-    if (contrastTimer) clearTimeout(contrastTimer);
-    if (!state.settings.enabled || !state.settings.themeSubpages) {
-      contrastGuard.revert();
-      return;
-    }
-    contrastTimer = setTimeout(() => {
-      contrastTimer = null;
-      if (state.settings.enabled && state.settings.themeSubpages) {
-        contrastGuard.apply();
-      }
-    }, delay);
-  }
-
   function renderNow() {
-    applyThemeAttributes();
-
-    if (!state.settings.enabled) {
-      gallery.teardown();
-      lolIcons?.revert();
-      contrastGuard?.revert();
-      return;
-    }
-
-    if (canvasApi.isDashboardPage()) {
-      const artCache = gallery.renderDashboard({
-        champions: state.champions,
-        version: state.version,
-        settings: state.settings,
-        courseMappings: state.courseMappings,
-        gradesMap: state.gradesMap,
-        onSaveMapping: saveCourseMapping,
-        onResetMapping: resetCourseMapping
-      });
-      syncEarlyArtCache(artCache);
-    }
-
-    if (state.settings.lolIcons) {
-      lolIcons?.apply();
-    } else {
-      lolIcons?.revert();
-    }
-
-    scheduleContrastGuard(60);
+    applyTheme();
+    clearTimeout(contrastTimer);
+    if (!state.settings.enabled) { gallery.teardown(); contrastGuard?.revert(); return; }
+    if (canvasApi.isDashboardPage()) gallery.renderDashboard({ ...state, courseKey, onSaveMapping:saveMapping, onResetMapping:resetMapping });
+    if (state.settings.themeSubpages) contrastTimer = setTimeout(() => contrastGuard?.apply(), 100); else contrastGuard?.revert();
   }
-
-  function scheduleRender() {
-    if (renderTimer) clearTimeout(renderTimer);
-    renderTimer = setTimeout(() => {
-      renderTimer = null;
-      renderNow();
-    }, 80);
+  async function loadGrades() {
+    if (gradesRequested || !state.settings.enabled || !state.settings.showMasteryGrades || !canvasApi.isDashboardPage()) return;
+    gradesRequested = true; state.gradesMap = await canvasApi.fetchCourseGrades();
   }
-
-  function isOwnMutation(mutation) {
-    const target = mutation.target;
-    if (target instanceof Element && target.closest('[data-lol-canvas]')) return true;
-
-    const nodes = [...mutation.addedNodes, ...mutation.removedNodes];
-    if (
-      nodes.length > 0 &&
-      nodes.every(
-        (n) =>
-          n instanceof Element &&
-          (n.hasAttribute('data-lol-canvas') || n.hasAttribute('data-lol-orig-text-wrap'))
-      )
-    ) {
-      return true;
-    }
-    return false;
+  function setSettings(raw = {}) {
+    state.settings = { ...utils.DEFAULT_SETTINGS, ...raw, lolCursor:false, lolIcons:false, cardSize:utils.CARD_SIZES.includes(raw.cardSize) ? raw.cardSize : 'canvas' };
   }
-
-  function startObserver() {
-    if (observer) return;
-    const watchRoot = document.body || document.documentElement;
-    if (!watchRoot) return;
-
-    observer = new MutationObserver((mutations) => {
-      if (!state.settings.enabled) return;
-      for (const m of mutations) {
-        if (isOwnMutation(m)) continue;
-        if (m.type === 'childList') {
-          scheduleRender();
-          return;
-        }
-      }
-    });
-
-    observer.observe(watchRoot, { childList: true, subtree: true });
-  }
-
-  async function loadStorageState() {
-    try {
-      const stored = await api.storage.get(['settings', 'courseMappings']);
-      const rawSettings = stored?.settings || {};
-      const cardSize = utils.CARD_SIZES.includes(rawSettings.cardSize) ? rawSettings.cardSize : 'canvas';
-      state.settings = {
-        ...utils.DEFAULT_SETTINGS,
-        ...rawSettings,
-        cardSize
-      };
-      state.courseMappings = stored?.courseMappings || {};
-    } catch {
-      // Retain defaults in standalone mock harnesses
-    }
-  }
-
-  async function loadChampionRoster() {
-    try {
-      if (api?.runtime?.sendMessage) {
-        const res = await api.runtime.sendMessage({ type: 'GET_CHAMPIONS' });
-        if (res?.ok && Array.isArray(res.champions) && res.champions.length > 0) {
-          state.champions = res.champions;
-          state.version = res.version || FALLBACK_DDRAGON_VERSION;
-          return;
-        }
-      }
-    } catch {
-      // Fallback already populated
-    }
-  }
-
-  async function loadGradesIfNeeded() {
-    if (state.gradesFetched || !state.settings.showMasteryGrades || !canvasApi.isDashboardPage()) {
-      return;
-    }
-    state.gradesFetched = true;
-    state.gradesMap = await canvasApi.fetchCourseGrades();
-  }
-
   async function init() {
-    if (!canvasApi.isCanvasPage()) {
-      delete document.documentElement.dataset.lolCanvasTheme;
-      delete document.documentElement.dataset.lolSubpages;
-      delete document.documentElement.dataset.lolCursor;
-      delete document.documentElement.dataset.lolCardSize;
-      return;
-    }
-
-    await loadStorageState();
-    applyThemeAttributes();
-
-    if (state.settings.enabled) {
-      renderNow();
-      startObserver();
-
-      await Promise.all([loadChampionRoster(), loadGradesIfNeeded()]);
-      renderNow();
-      scheduleContrastGuard(1200);
-    } else {
-      gallery.teardown();
-      lolIcons?.revert();
-      contrastGuard?.revert();
-      startObserver();
-    }
-  }
-
-  if (api?.storage?.onChanged) {
-    api.storage.onChanged.addListener(async (changes, area) => {
+    if (!canvasApi.isCanvasPage()) { for (const key of ['lolCanvasTheme','lolSubpages','lolCardSize']) delete document.documentElement.dataset[key]; return; }
+    try {
+      const stored = await api.storage.get(['settings','courseMappings','imageLibrary','favouriteIds']);
+      setSettings(stored.settings); state.courseMappings = stored.courseMappings || {}; state.images = imageLibrary.getImages(stored); state.favouriteIds = stored.favouriteIds || [];
+    } catch { /* The built-in image still works offline. */ }
+    renderNow(); await loadGrades(); renderNow();
+    const observer = new MutationObserver(mutations => {
+      if (!state.settings.enabled) return;
+      const external = mutations.some(mutation => {
+        if (mutation.target instanceof Element && mutation.target.closest('[data-lol-canvas]')) return false;
+        return [...mutation.addedNodes, ...mutation.removedNodes].some(node => !(node instanceof Element && (node.hasAttribute('data-lol-canvas') || node.hasAttribute('data-lol-orig-text-wrap'))));
+      });
+      if (external) { clearTimeout(renderTimer); renderTimer = setTimeout(renderNow, 80); }
+    });
+    observer.observe(document.body || document.documentElement, { childList:true, subtree:true });
+    api.storage.onChanged?.addListener(async (changes, area) => {
       if (area !== 'local') return;
-      if (changes.settings) {
-        const rawSettings = changes.settings.newValue || {};
-        const cardSize = utils.CARD_SIZES.includes(rawSettings.cardSize) ? rawSettings.cardSize : 'canvas';
-        state.settings = {
-          ...utils.DEFAULT_SETTINGS,
-          ...rawSettings,
-          cardSize
-        };
-      }
-      if (changes.courseMappings) {
-        state.courseMappings = changes.courseMappings.newValue || {};
-      }
-      if (state.settings.enabled && state.champions === FALLBACK_CHAMPIONS) {
-        await loadChampionRoster();
-      }
-      if (state.settings.enabled && state.settings.showMasteryGrades) {
-        await loadGradesIfNeeded();
-      }
-      renderNow();
+      if (changes.settings) setSettings(changes.settings.newValue);
+      if (changes.courseMappings) state.courseMappings = changes.courseMappings.newValue || {};
+      if (changes.imageLibrary) state.images = imageLibrary.getImages({ imageLibrary:changes.imageLibrary.newValue });
+      if (changes.favouriteIds) state.favouriteIds = changes.favouriteIds.newValue || [];
+      await loadGrades(); renderNow();
     });
   }
-
-  if (api?.runtime?.onMessage) {
-    api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-      if (msg?.type === 'PING_CANVAS_LOL') {
-        sendResponse({ ok: true, isCanvas: canvasApi.isCanvasPage(), enabled: state.settings.enabled });
-        return false;
-      }
-      return false;
-    });
-  }
-
-  root.controller = {
-    init,
-    renderNow,
-    teardown: () => {
-      gallery.teardown();
-      lolIcons?.revert();
-      contrastGuard?.revert();
-    },
-    getState: () => state
-  };
-
+  root.controller = { init, renderNow, getState:() => state, teardown:() => { gallery.teardown(); contrastGuard?.revert(); } };
   init();
 })();

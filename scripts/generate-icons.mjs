@@ -111,93 +111,20 @@ function blendOver(dst, src) {
 
 function renderHextechIcon(size) {
   const rgba = Buffer.alloc(size * size * 4);
-  const aa = 1.6 / size;
-
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      // Normalized coords in [-1, 1]
-      const nx = ((x + 0.5) / size) * 2 - 1;
-      const ny = ((y + 0.5) / size) * 2 - 1;
-      // Rotate coordinates 90deg so hexagon is pointy-top
-      const hx = ny;
-      const hy = nx;
-
-      let col = [0, 0, 0, 0];
-
-      // Outer gold crest hexagon
-      const dOuter = sdHexagon(hx, hy, 0.84);
-      if (dOuter < aa) {
-        const alpha = clamp((1 - (dOuter + aa) / (2 * aa)) * 255);
-        // Metallic gold vertical gradient
-        const gT = (ny + 1) * 0.5;
-        const gold = [
-          lerp(240, 140, gT),
-          lerp(215, 102, gT),
-          lerp(135, 38, gT),
-          alpha
-        ];
-        col = blendOver(col, gold);
-      }
-
-      // Inner deep Hextech navy body
-      const dInner = sdHexagon(hx, hy, 0.72);
-      if (dInner < aa) {
-        const alpha = clamp((1 - (dInner + aa) / (2 * aa)) * 255);
-        const rad = Math.hypot(nx, ny);
-        const navy = [
-          lerp(14, 1, rad),
-          lerp(36, 10, rad),
-          lerp(64, 20, rad),
-          alpha
-        ];
-        col = blendOver(col, navy);
-      }
-
-      // Subtle inner gold filigree ring
-      const dRing = Math.abs(sdHexagon(hx, hy, 0.62)) - 0.025;
-      if (dRing < aa) {
-        const alpha = clamp((1 - (dRing + aa) / (2 * aa)) * 185);
-        col = blendOver(col, [200, 155, 60, alpha]);
-      }
-
-      // Hextech cyan crystal core (diamond + glow)
-      const glowDist = Math.hypot(nx * 1.15, ny * 0.85);
-      if (glowDist < 0.62 && dInner < 0) {
-        const glow = Math.pow(Math.max(0, 1 - glowDist / 0.62), 2.4) * 140;
-        col = blendOver(col, [10, 200, 185, glow]);
-      }
-
-      const dCore = sdDiamond(nx, ny, 0.30, 0.44);
-      if (dCore < aa) {
-        const alpha = clamp((1 - (dCore + aa) / (2 * aa)) * 255);
-        const facet = nx < 0 ? 1.0 : 0.75;
-        const topFacet = ny < 0 ? 1.1 : 0.85;
-        const m = facet * topFacet;
-        const crystal = [
-          clamp(15 * m + (ny < 0 && nx < 0 ? 60 : 0)),
-          clamp(215 * m),
-          clamp(210 * m),
-          alpha
-        ];
-        col = blendOver(col, crystal);
-      }
-
-      // Inner specular highlight diamond
-      const dSpec = sdDiamond(nx + 0.04, ny + 0.07, 0.11, 0.17);
-      if (dSpec < aa) {
-        const alpha = clamp((1 - (dSpec + aa) / (2 * aa)) * 200);
-        col = blendOver(col, [225, 255, 252, alpha]);
-      }
-
-      const idx = (y * size + x) * 4;
-      rgba[idx] = clamp(col[0]);
-      rgba[idx + 1] = clamp(col[1]);
-      rgba[idx + 2] = clamp(col[2]);
-      rgba[idx + 3] = clamp(col[3]);
-    }
+  const line = (x,y,ax,ay,bx,by) => {
+    const dx=bx-ax, dy=by-ay, t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));
+    return Math.hypot(x-ax-t*dx,y-ay-t*dy);
+  };
+  for (let y=0;y<size;y++) for(let x=0;x<size;x++) {
+    const u=x/size, v=y/size;
+    const inside=Math.hypot(Math.max(0,Math.abs(u-.5)-.31),Math.max(0,Math.abs(v-.5)-.31)) < .16;
+    let color=inside ? [15,34,40,255] : [0,0,0,0];
+    const mark=Math.min(line(u,v,.28,.72,.28,.29),line(u,v,.28,.29,.5,.56),line(u,v,.5,.56,.72,.29),line(u,v,.72,.29,.72,.72));
+    if (inside && mark<.048) color=[113,233,215,255];
+    if (inside && u>.76 && u<.83 && v>.25 && v<.48) color=[255,140,196,255];
+    rgba.set(color,(y*size+x)*4);
   }
-
-  return encodePng(size, size, rgba);
+  return encodePng(size,size,rgba);
 }
 
 export function generateIcons() {
@@ -210,5 +137,5 @@ export function generateIcons() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   generateIcons();
-  console.log('Generated Hextech extension icons (16, 48, 128) in assets/icons/');
+  console.log('Generated Mikuvas extension icons (16, 48, 128) in assets/icons/');
 }

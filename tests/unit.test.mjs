@@ -5,257 +5,159 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { buildAll } from '../scripts/build.mjs';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
-
-function loadExtensionModules() {
-  const ctx = {
-    globalThis: {},
-    URL,
-    JSON,
-    console
+import { packageAll } from '../scripts/package.mjs';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const plain = value => JSON.parse(JSON.stringify(value));
+function setup(initial = {}, libraryFile = 'src/shared/image-library.js') {
+  const stored = structuredClone(initial); let receiver; let failWrites = false; const registrations = [];
+  const api = {
+    storage: { get:async keys => Object.fromEntries(keys.map(key => [key, structuredClone(stored[key])])), set:async values => { if (failWrites) throw new Error('Storage full'); Object.assign(stored, structuredClone(values)); } },
+    runtime: { getURL:rel => `chrome-extension://test/${rel}`, onMessage:{ addListener:fn => { receiver = fn; } } },
+    permissions:{ contains:async ({origins}) => origins[0] === 'https://canvas.allowed.edu/*' },
+    scripting:{ unregisterContentScripts:async () => {}, registerContentScripts:async entries => registrations.push(...plain(entries)), insertCSS:async () => {}, executeScript:async () => {} }
   };
-  ctx.globalThis = ctx;
-  vm.createContext(ctx);
-
-  for (const rel of [
-    'src/shared/fallback-champions.js',
-    'src/shared/utils.js',
-    'src/content/contrast-guard.js',
-    'src/content/lol-icons.js'
-  ]) {
-    const code = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-    vm.runInContext(code, ctx, { filename: rel });
-  }
-  return ctx.CanvasLoL;
+  const ctx = vm.createContext({ URL, console, Mikuvas:{api} });
+  for (const file of ['src/shared/utils.js','src/shared/official-types.js',libraryFile,'src/content/contrast-guard.js','src/background/background.js']) vm.runInContext(fs.readFileSync(path.join(ROOT,file),'utf8'),ctx,{filename:file});
+  return { ...ctx.Mikuvas, stored, registrations, failWrites:() => { failWrites = true; }, send:message => new Promise(resolve => receiver(message,{},resolve)) };
 }
-
-const { utils, contrastGuard, lolIcons, FALLBACK_CHAMPIONS } = loadExtensionModules();
-
-test('DEFAULT_SETTINGS includes native canvas cardSize, showMasteryGrades, lolCursor, and lolIcons', () => {
-  assert.equal(utils.DEFAULT_SETTINGS.cardSize, 'canvas');
-  assert.equal(utils.DEFAULT_SETTINGS.showMasteryGrades, true);
-  assert.equal(utils.DEFAULT_SETTINGS.lolCursor, true);
-  assert.equal(utils.DEFAULT_SETTINGS.lolIcons, true);
-  assert.deepEqual([...utils.CARD_SIZES], ['compact', 'canvas', 'portrait']);
+const upload = (id = 'upload-one') => ({ id, name:'My Miku', width:1000, height:700, url:'data:image/webp;base64,UklGRg==' });
+test('crop inputs clamp invalid and extreme values', () => {
+  const {imageLibrary:lib} = setup();
+  assert.deepEqual(plain(lib.normalizeCrop({x:-3,y:400,zoom:0})),{x:0,y:100,zoom:1});
+  assert.deepEqual(plain(lib.normalizeCrop({x:NaN,y:Infinity,zoom:'2'})),{x:50,y:20,zoom:1});
+  assert.deepEqual(plain(lib.normalizeCrop(null)),{x:50,y:20,zoom:1});
 });
-
-test('getMasteryTierFromScore maps course grades to Champion Mastery 2-7 cleanly', () => {
-  assert.equal(utils.getMasteryTierFromScore(null), null);
-  assert.equal(utils.getMasteryTierFromScore(undefined), null);
-  assert.equal(utils.getMasteryTierFromScore(Number.NaN), null);
-
-  assert.equal(utils.getMasteryTierFromScore(97.5).label, 'M7');
-  assert.equal(utils.getMasteryTierFromScore(95).level, 7);
-  assert.equal(utils.getMasteryTierFromScore(92).label, 'M6');
-  assert.equal(utils.getMasteryTierFromScore(87).label, 'M5');
-  assert.equal(utils.getMasteryTierFromScore(82).label, 'M4');
-  assert.equal(utils.getMasteryTierFromScore(74).label, 'M3');
-  assert.equal(utils.getMasteryTierFromScore(62).label, 'M2');
-
-  assert.equal(utils.formatGradeBadge(95.46, 'A'), 'A · 95.5%');
-  assert.equal(utils.formatGradeBadge(88, null), '88%');
-  assert.deepEqual(utils.parseCanvasJson('while(1);[{"id":7}]'), [{ id: 7 }]);
-});
-
-test('deterministic champion assignment avoids duplicates across courses and changes with shuffleSeed', () => {
-  const used = new Set();
-  const c1 = utils.assignDefaultChampion('101', FALLBACK_CHAMPIONS, used, 0);
-  assert.ok(c1 && c1.id);
-  used.add(c1.id);
-
-  const c1Repeat = utils.assignDefaultChampion('101', FALLBACK_CHAMPIONS, new Set(), 0);
-  assert.equal(c1Repeat.id, c1.id);
-
-  const assigned = [c1.id];
-  for (let i = 102; i < 111; i++) {
-    const champ = utils.assignDefaultChampion(String(i), FALLBACK_CHAMPIONS, used, 0);
-    assert.ok(!used.has(champ.id), `Duplicate champion assigned: ${champ.id}`);
-    used.add(champ.id);
-    assigned.push(champ.id);
+test('crop geometry matches cover, zoom, edge positioning and never exposes empty space', () => {
+  const {imageLibrary:lib} = setup();
+  assert.deepEqual(plain(lib.cropGeometry({width:600,height:600},{x:50,y:50,zoom:1},262,220)),{width:262,height:262,left:0,top:-21});
+  for (const image of [{width:1600,height:300},{width:300,height:1600}]) for(const zoom of [1,1.5,3]) for(const pos of [0,50,100]) {
+    const g = lib.cropGeometry(image,{x:pos,y:pos,zoom},248,302);
+    assert.ok(g.width >= 248 && g.height >= 302); assert.ok(g.left <= 0 && g.top <= 0);
+    assert.ok(g.left + g.width >= 248 - 1e-8 && g.top + g.height >= 302 - 1e-8);
   }
-  assert.equal(new Set(assigned).size, 10);
-
-  const shuffled = utils.assignDefaultChampion('101', FALLBACK_CHAMPIONS, new Set(), 1);
-  assert.ok(shuffled && shuffled.id);
 });
-
-test('lolIcons.matchIconKey maps Global Nav and Course Quick-Action links accurately', () => {
-  assert.equal(lolIcons.matchIconKey({ id: 'global_nav_dashboard_link', label: 'Dashboard' }), 'dashboard');
-  assert.equal(lolIcons.matchIconKey({ id: 'global_nav_courses_link', label: 'Courses' }), 'courses');
-  assert.equal(lolIcons.matchIconKey({ id: 'global_nav_calendar_link', href: '/calendar' }), 'calendar');
-  assert.equal(lolIcons.matchIconKey({ id: 'global_nav_conversations_link', label: 'Inbox' }), 'inbox');
-  assert.equal(lolIcons.matchIconKey({ id: 'global_nav_profile_link', label: 'Account' }), 'account');
-  assert.equal(lolIcons.matchIconKey({ id: 'global_nav_history_link', label: 'History' }), 'history');
-  assert.equal(lolIcons.matchIconKey({ id: 'global_nav_help_link', label: 'Help' }), 'help');
-
-  assert.equal(lolIcons.matchIconKey({ href: '/courses/123/announcements', label: 'Announcements' }), 'announcements');
-  assert.equal(lolIcons.matchIconKey({ href: '/courses/123/assignments', label: 'Assignments' }), 'assignments');
-  assert.equal(lolIcons.matchIconKey({ href: '/courses/123/discussion_topics', label: 'Discussions' }), 'discussions');
-  assert.equal(lolIcons.matchIconKey({ href: '/courses/123/files', label: 'Files' }), 'files');
-  assert.equal(lolIcons.matchIconKey({ href: '/courses/123/quizzes', label: 'Quizzes' }), 'quizzes');
+test('uploads reject remote URLs, SVG, oversized data and invalid dimensions', () => {
+  const {imageLibrary:lib} = setup();
+  assert.equal(lib.validateUpload(upload()).name,'My Miku');
+  for(const value of ['https://example.com/miku.jpg','javascript:alert(1)','data:image/svg+xml;base64,PHN2Zz4=','data:image/webp;base64,AA";)']) assert.throws(() => lib.validateUpload({...upload(),url:value}));
+  assert.throws(() => lib.validateUpload({...upload(),width:0}));
+  assert.throws(() => lib.validateUpload({...upload(),height:1601}));
+  assert.throws(() => lib.validateUpload({...upload(),url:'data:image/webp;base64,' + 'A'.repeat(lib.MAX_IMAGE_CHARS)}));
 });
-
-test('resolveCdragonAssetUrl and getDefaultTileUrl build valid CommunityDragon & fallback URLs', () => {
-  assert.equal(
-    utils.resolveCdragonAssetUrl('/lol-game-data/assets/ASSETS/Characters/Ahri/Skins/Base/AhriTile.jpg'),
-    'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/ahri/skins/base/ahritile.jpg'
-  );
-  assert.equal(
-    utils.getDefaultTileUrl('103', 0, 'Ahri'),
-    'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-tiles/103/103000.jpg'
-  );
-  assert.equal(
-    utils.getDefaultTileUrl('', 0, 'Ahri'),
-    'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_0.jpg'
-  );
+test('automatic artwork rotates, avoids duplicates and respects favourites', () => {
+  const {imageLibrary:lib} = setup(); const images=[{id:'a'},{id:'b'},{id:'c'}];
+  const a=lib.autoImage('course',images,new Set(),0,[]);
+  assert.equal(lib.autoImage('course',images,new Set(),0,[]).id,a.id);
+  assert.notEqual(lib.autoImage('course',images,new Set(),1,[]).id,a.id);
+  assert.notEqual(lib.autoImage('course',images,new Set([a.id]),0,[]).id,a.id);
+  assert.equal(lib.autoImage('course',images,new Set(),0,['b']).id,'b');
+  assert.ok(lib.autoImage('course',images,new Set(),0,['deleted']));
 });
-
-test('contrastGuard classifies near-white backgrounds, near-black text, and light borders while sparing accent colors', () => {
-  const whiteBg = contrastGuard.parseRgbColor('rgb(255, 255, 255)');
-  const blackText = contrastGuard.parseRgbColor('rgb(34, 34, 34)');
-  const lightBorder = contrastGuard.parseRgbColor('rgb(215, 218, 222)');
-  const darkSurface = contrastGuard.parseRgbColor('rgb(13, 24, 40)');
-  const brightText = contrastGuard.parseRgbColor('rgb(244, 246, 249)');
-  const blueBadgeBg = contrastGuard.parseRgbColor('rgb(0, 142, 226)');
-  const transparentBg = contrastGuard.parseRgbColor('rgba(0, 0, 0, 0)');
-
-  const resWhite = contrastGuard.classifyContrastFix({ bg: whiteBg, text: blackText, border: lightBorder });
-  assert.equal(resWhite.fixBg, 'surface');
-  assert.equal(resWhite.fixText, true);
-  assert.equal(resWhite.fixBorder, true);
-
-  const resAlreadyDark = contrastGuard.classifyContrastFix({ bg: darkSurface, text: brightText, border: darkSurface });
-  assert.equal(resAlreadyDark.fixBg, null);
-  assert.equal(resAlreadyDark.fixText, false);
-  assert.equal(resAlreadyDark.fixBorder, false);
-
-  const resBadge = contrastGuard.classifyContrastFix({ bg: blueBadgeBg, text: brightText, border: null });
-  assert.equal(resBadge.fixBg, null);
-
-  const resTransparent = contrastGuard.classifyContrastFix({ bg: transparentBg, text: blackText, border: null });
-  assert.equal(resTransparent.fixBg, null);
-  assert.equal(resTransparent.fixText, true);
+test('library survives corrupt saved records and always includes credited default', () => {
+  const {imageLibrary:lib} = setup();
+  const images=lib.getImages({imageLibrary:[null,{id:'upload-bad'},upload()]});
+  assert.equal(images.length,2); assert.equal(images[0].license,'CC BY-NC 3.0');
+  assert.match(images[0].source,/piapro.net/); assert.equal(images[1].id,'upload-one');
 });
-
-test('normalizeCustomOrigin validates and normalizes custom Canvas domains', () => {
-  assert.equal(utils.normalizeCustomOrigin('canvas.university.edu'), 'https://canvas.university.edu/*');
-  assert.equal(utils.normalizeCustomOrigin('https://LMS.School.EDU/courses/123'), 'https://lms.school.edu/*');
-  assert.equal(utils.normalizeCustomOrigin('http://insecure.school.edu'), null);
-  assert.equal(utils.normalizeCustomOrigin('not-a-domain'), null);
+test('parallel image uploads and course saves do not overwrite each other', async () => {
+  const s=setup();
+  const result=await Promise.all([s.send({type:'ADD_IMAGE',image:upload('upload-one')}),s.send({type:'ADD_IMAGE',image:upload('upload-two')})]);
+  assert.ok(result.every(r=>r.ok)); assert.equal(s.stored.imageLibrary.length,2);
+  const saved=await Promise.all(['https://school-a.edu::101','https://school-b.edu::101'].map((courseKey,i)=>s.send({type:'SAVE_MAPPING',courseKey,mapping:{imageId:i?'upload-two':'upload-one',crop:{zoom:2}}})));
+  assert.ok(saved.every(r=>r.ok)); assert.equal(Object.keys(s.stored.courseMappings).length,2);
+  assert.equal(s.stored.courseMappings['https://school-b.edu::101'].imageId,'upload-two');
 });
-
-test('all extension source JS files have valid syntax and zero chroma leftovers', () => {
-  const jsFiles = [
-    'src/shared/browser-api.js',
-    'src/shared/fallback-champions.js',
-    'src/shared/utils.js',
-    'src/background/background.js',
-    'src/content/early-theme.js',
-    'src/content/canvas-api.js',
-    'src/content/contrast-guard.js',
-    'src/content/lol-icons.js',
-    'src/content/picker.js',
-    'src/content/gallery.js',
-    'src/content/content.js',
-    'src/popup/popup.js'
-  ];
-
-  for (const rel of jsFiles) {
-    const code = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-    assert.doesNotThrow(() => new vm.Script(code, { filename: rel }), `Syntax error in ${rel}`);
+test('delete removes mappings and preset references, keeping other images', async () => {
+  const mappings={'https://school.edu::1':{imageId:'upload-one'},'https://school.edu::2':{imageId:'upload-two'}};
+  const s=setup({imageLibrary:[upload('upload-one'),upload('upload-two')],favouriteIds:['upload-one'],courseMappings:mappings,savedPresets:[{id:'p',courseMappings:mappings}]});
+  assert.equal((await s.send({type:'DELETE_IMAGE',imageId:'upload-one'})).ok,true);
+  assert.equal(s.stored.imageLibrary.length,1); assert.equal(s.stored.favouriteIds.length,0);
+  assert.equal(Object.keys(s.stored.courseMappings).length,1); assert.equal(Object.keys(s.stored.savedPresets[0].courseMappings).length,1);
+  assert.equal((await s.send({type:'DELETE_IMAGE',imageId:'builtin-miku-original'})).ok,false);
+});
+test('stale selections, unsafe keys, duplicate IDs and storage failures report errors', async () => {
+  const s=setup({imageLibrary:[upload()]});
+  assert.equal((await s.send({type:'SAVE_MAPPING',courseKey:'__proto__',mapping:{imageId:'upload-one'}})).ok,false);
+  assert.equal((await s.send({type:'SAVE_MAPPING',courseKey:'https://school.edu::1',mapping:{imageId:'missing'}})).ok,false);
+  assert.equal((await s.send({type:'ADD_IMAGE',image:upload()})).ok,false);
+  s.failWrites(); assert.equal((await s.send({type:'FAVORITE_IMAGE',imageId:'upload-one'})).error,'Storage full'); assert.equal(s.stored.favouriteIds,undefined);
+});
+test('upload count limit and favourite toggling', async () => {
+  const s=setup({imageLibrary:Array.from({length:30},(_,i)=>upload(`upload-${i}`))});
+  assert.equal((await s.send({type:'ADD_IMAGE',image:upload('upload-new')})).ok,false);
+  await s.send({type:'FAVORITE_IMAGE',imageId:'upload-0'}); assert.deepEqual(s.stored.favouriteIds,['upload-0']);
+  await s.send({type:'FAVORITE_IMAGE',imageId:'upload-0'}); assert.deepEqual(s.stored.favouriteIds,[]);
+});
+test('custom origins register only granted HTTPS domains and include image features', async () => {
+  const s=setup({customOrigins:['https://canvas.allowed.edu/*','https://canvas.denied.edu/*','http://insecure.edu']});
+  assert.equal((await s.send({type:'SYNC_CUSTOM_ORIGINS'})).ok,true); assert.equal(s.registrations.length,2);
+  assert.deepEqual(s.registrations[0].matches,['https://canvas.allowed.edu/*']);
+  assert.ok(s.registrations[0].css.includes('styles/mikuvas.css')); assert.ok(s.registrations[1].js.includes('shared/image-library.js'));
+});
+test('Canvas helpers and contrast guard retain expected behaviour', () => {
+  const {utils,contrastGuard:g}=setup();
+  assert.equal(utils.normalizeCustomOrigin('https://Canvas.School.EDU/courses/1'),'https://canvas.school.edu/*');
+  for(const input of ['http://school.edu','school','https://user:pass@school.edu','https://school.edu:8443']) assert.equal(utils.normalizeCustomOrigin(input),null);
+  assert.equal(utils.extractCourseIdFromHref('/courses/123/files'),'123');
+  assert.deepEqual(plain(utils.parseCanvasJson('while(1);[{"id":7}]')),[{id:7}]);
+  assert.equal(utils.formatGradeBadge(95.46,'A'),'A · 95.5%');
+  const result=g.classifyContrastFix({bg:g.parseRgbColor('rgb(255,255,255)'),text:g.parseRgbColor('rgb(34,34,34)'),border:g.parseRgbColor('rgb(215,218,222)')});
+  assert.equal(result.fixBg,'surface'); assert.equal(result.fixText,true); assert.equal(result.fixBorder,true);
+});
+test('both fresh browser builds contain every referenced file and Mikuvas identity', () => {
+  buildAll();
+  for(const target of ['chrome','firefox']) {
+    const dir=path.join(ROOT,'dist',target); const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));
+    assert.equal(manifest.name,'Mikuvas'); assert.equal(manifest.version,'0.1.0'); assert.equal(manifest.manifest_version,3);
+    assert.ok(manifest.description.length<=132); assert.deepEqual(manifest.host_permissions,['https://*.instructure.com/*']);
+    const files = [...Object.values(manifest.icons),manifest.action.default_popup,'shared/image-library.js','assets/artwork/miku-original.jpg','LICENSE','ARTWORK.md','PRIVACY.md'];
+    for(const entry of manifest.content_scripts) files.push(...entry.js||[],...entry.css||[]);
+    files.push(...manifest.background.scripts||[manifest.background.service_worker]);
+    for(const file of files) assert.ok(fs.statSync(path.join(dir,file)).size>0,`Missing ${target}/${file}`);
+    if(target==='firefox') assert.equal(manifest.browser_specific_settings.gecko.id,'mikuvas@rixte.extension');
   }
-
-  const pickerCode = fs.readFileSync(path.join(ROOT, 'src/content/picker.js'), 'utf8');
-  const galleryCode = fs.readFileSync(path.join(ROOT, 'src/content/gallery.js'), 'utf8');
-  assert.equal(/chroma/i.test(pickerCode), false, 'picker.js must not contain chroma UI');
-  assert.equal(/chroma/i.test(galleryCode), false, 'gallery.js must not contain chroma rendering');
+});
+test('every source script parses and image data is not cached on Canvas', () => {
+  function walk(dir) { return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]); }
+  for(const file of walk(path.join(ROOT,'src')).filter(file=>file.endsWith('.js'))) assert.doesNotThrow(()=>new vm.Script(fs.readFileSync(file,'utf8'),{filename:file}));
+  const controller=fs.readFileSync(path.join(ROOT,'src/content/content.js'),'utf8');
+  assert.ok(!controller.includes('JSON.stringify(artCache)')); assert.ok(!controller.includes('loadChampionRoster'));
 });
 
-test('build output contains valid Chrome & Firefox MV3 packages with all CSS at document_start and lol-icons.js wired', () => {
-  const chromeManifest = path.join(ROOT, 'dist', 'chrome', 'manifest.json');
-  const firefoxManifest = path.join(ROOT, 'dist', 'firefox', 'manifest.json');
-  if (!fs.existsSync(chromeManifest) || !fs.existsSync(firefoxManifest)) {
-    buildAll();
+test('typed uploads retain their category and all built-in types have official discovery links', async () => {
+  const s=setup();
+  assert.equal(s.officialTypes.length,13);
+  assert.equal(new Set(s.officialTypes.map(type=>type.id)).size,13);
+  assert.ok(s.officialTypes.every(type=>type.source.startsWith('https://')));
+  assert.equal((await s.send({type:'ADD_IMAGE',image:{...upload(),typeId:'snow'}})).ok,true);
+  assert.equal(s.stored.imageLibrary[0].typeId,'snow');
+  assert.equal(s.imageLibrary.validateUpload({...upload(),typeId:'invalid'}).typeId,'other');
+});
+
+test('personal images work as protected built-ins and never enter public release ZIPs', { skip:!fs.existsSync(path.join(ROOT,'.mikuvas-local/catalog.json')) }, async () => {
+  const local=JSON.parse(fs.readFileSync(path.join(ROOT,'.mikuvas-local/catalog.json')));
+  buildAll({personal:true});
+  const personal=setup({},'dist/personal/chrome/shared/image-library.js');
+  assert.equal(personal.imageLibrary.builtins.length,local.length+1);
+  for(const image of personal.imageLibrary.builtins.filter(image=>image.personalOnly)) {
+    assert.notEqual(image.license,'CC BY-NC 3.0');
+    assert.ok(fs.statSync(path.join(ROOT,'dist/personal/chrome',image.file)).size>0);
+    const result=await personal.send({type:'SAVE_MAPPING',courseKey:'https://school.edu::1',mapping:{imageId:image.id}});
+    assert.equal(result.ok,true,`Cannot save ${image.name}`);
+    assert.equal((await personal.send({type:'DELETE_IMAGE',imageId:image.id})).ok,false);
   }
-
-  const targets = [
-    { name: 'chrome', dir: path.join(ROOT, 'dist', 'chrome') },
-    { name: 'firefox', dir: path.join(ROOT, 'dist', 'firefox') }
-  ];
-
-  for (const { name, dir } of targets) {
-    const manifestPath = path.join(dir, 'manifest.json');
-    assert.ok(fs.existsSync(manifestPath), `${name} manifest.json must exist`);
-
-    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-    assert.equal(manifest.manifest_version, 3);
-    assert.ok(
-      manifest.name.length <= 45,
-      `${name} manifest.name (${manifest.name.length} chars) exceeds Chrome Web Store 45-char limit`
-    );
-    assert.ok(
-      manifest.description.length <= 132,
-      `${name} manifest.description (${manifest.description.length} chars) exceeds Chrome Web Store 132-char limit`
-    );
-
-    const earlyEntry = (manifest.content_scripts || []).find((cs) => cs.run_at === 'document_start');
-    assert.ok(earlyEntry);
-    for (const cssFile of [
-      'styles/early-paint.css',
-      'styles/hextech-tokens.css',
-      'styles/gallery.css',
-      'styles/canvas-subpages.css'
-    ]) {
-      assert.ok(earlyEntry.css.includes(cssFile), `${name} document_start missing ${cssFile}`);
+  packageAll();
+  for(const target of ['chrome','firefox']) {
+    assert.equal(fs.existsSync(path.join(ROOT,'dist',target,'assets/artwork/personal')),false);
+    assert.match(fs.readFileSync(path.join(ROOT,'dist',target,'shared/image-library.js'),'utf8'),/const personalArtwork = \[\]; \/\/ PERSONAL_ARTWORK/);
+    const zip=fs.readFileSync(path.join(ROOT,`dist/mikuvas-${target}-v0.1.0.zip`));
+    const names=[]; let offset=0;
+    while(zip.readUInt32LE(offset)===0x04034b50) {
+      const length=zip.readUInt16LE(offset+26), extra=zip.readUInt16LE(offset+28), compressed=zip.readUInt32LE(offset+18);
+      names.push(zip.subarray(offset+30,offset+30+length).toString('utf8'));
+      offset+=30+length+extra+compressed;
     }
-
-    const idleEntry = (manifest.content_scripts || []).find((cs) => cs.run_at === 'document_idle');
-    assert.ok(idleEntry && idleEntry.js.includes('content/contrast-guard.js'));
-    assert.ok(idleEntry && idleEntry.js.includes('content/lol-icons.js'));
-
-    const referencedFiles = new Set([
-      ...Object.values(manifest.icons || {}),
-      ...Object.values(manifest.action?.default_icon || {}),
-      manifest.action?.default_popup
-    ]);
-
-    for (const cs of manifest.content_scripts || []) {
-      for (const f of cs.css || []) referencedFiles.add(f);
-      for (const f of cs.js || []) referencedFiles.add(f);
-    }
-
-    if (name === 'chrome') {
-      assert.ok(manifest.background?.service_worker);
-      assert.equal(manifest.background?.scripts, undefined);
-      referencedFiles.add(manifest.background.service_worker);
-    } else {
-      assert.ok(Array.isArray(manifest.background?.scripts));
-      assert.equal(manifest.background?.service_worker, undefined);
-      assert.ok(manifest.browser_specific_settings?.gecko?.id);
-      assert.equal(manifest.browser_specific_settings?.gecko?.strict_min_version, '140.0');
-      assert.deepEqual(
-        manifest.browser_specific_settings?.gecko?.data_collection_permissions?.required,
-        ['none']
-      );
-      for (const s of manifest.background.scripts) referencedFiles.add(s);
-    }
-
-    for (const relFile of referencedFiles) {
-      if (!relFile) continue;
-      const fullPath = path.join(dir, relFile);
-      assert.ok(fs.existsSync(fullPath), `${name} missing referenced file: ${relFile}`);
-      assert.ok(fs.statSync(fullPath).size > 0, `${name} empty referenced file: ${relFile}`);
-    }
-
-    for (const iconRel of Object.values(manifest.icons)) {
-      const buf = fs.readFileSync(path.join(dir, iconRel));
-      assert.deepEqual(
-        [...buf.subarray(0, 8)],
-        [137, 80, 78, 71, 13, 10, 26, 10],
-        `${name} icon ${iconRel} is not a valid PNG`
-      );
-    }
+    assert.ok(names.includes('assets/artwork/miku-original.jpg'));
+    assert.ok(names.every(name=>!name.startsWith('assets/artwork/personal/')));
   }
 });

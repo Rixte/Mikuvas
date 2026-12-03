@@ -1,30 +1,28 @@
 {
-  "name": "canvas-lol",
-  "version": "1.4.4",
-  "description": "Transform Canvas LMS into a League of Legends Champion Gallery with dark Hextech theming, Mastery grades, LoL cursor & icons.",
+  "name": "mikuvas",
+  "version": "0.1.0",
+  "description": "Personalise Canvas LMS with Hatsune Miku artwork, your own image library, favourites and a teal dark theme.",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "homepage": "https://github.com/oilybikechain/canvasLOL#readme",
+  "homepage": "https://github.com/Rixte/Mikuvas#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/oilybikechain/canvasLOL.git"
+    "url": "https://github.com/Rixte/Mikuvas.git"
   },
   "bugs": {
-    "url": "https://github.com/oilybikechain/canvasLOL/issues"
+    "url": "https://github.com/Rixte/Mikuvas/issues"
   },
   "keywords": [
     "canvas-lms",
-    "league-of-legends",
-    "chrome-extension",
-    "firefox-addon",
-    "manifest-v3",
-    "dark-theme",
-    "hextech"
+    "hatsune-miku",
+    "browser-extension",
+    "dark-theme"
   ],
   "scripts": {
     "icons": "node scripts/generate-icons.mjs",
     "build": "node scripts/build.mjs",
+    "build:personal": "node scripts/build.mjs --personal",
     "package": "node scripts/package.mjs",
     "test": "node --test tests/unit.test.mjs"
   },

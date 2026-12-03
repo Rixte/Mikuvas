@@ -113,8 +113,8 @@ export function packageAll() {
   );
   const version = baseManifest.version || '1.0.0';
 
-  const chromeZip = path.join(DIST_DIR, `canvas-lol-chrome-v${version}.zip`);
-  const firefoxZip = path.join(DIST_DIR, `canvas-lol-firefox-v${version}.zip`);
+  const chromeZip = path.join(DIST_DIR, `mikuvas-chrome-v${version}.zip`);
+  const firefoxZip = path.join(DIST_DIR, `mikuvas-firefox-v${version}.zip`);
 
   createZipFromDir(path.join(DIST_DIR, 'chrome'), chromeZip);
   createZipFromDir(path.join(DIST_DIR, 'firefox'), firefoxZip);

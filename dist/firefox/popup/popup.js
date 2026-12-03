@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { api, utils } = globalThis.CanvasLoL;
+  const { api, utils } = globalThis.Mikuvas;
 
   const elEnabled = document.getElementById('toggle-enabled');
   const elStatusDesc = document.getElementById('status-desc');
@@ -134,9 +134,11 @@
   }
 
   async function saveSettings(partial) {
-    settings = { ...settings, ...partial };
+    const stored = await api.storage.get(['settings']);
+    const next = { ...utils.DEFAULT_SETTINGS, ...stored.settings, ...partial };
+    await api.storage.set({ settings: next });
+    settings = next;
     renderSettingsUI();
-    await api.storage.set({ settings });
   }
 
   async function loadSelectedPreset() {
@@ -211,10 +213,12 @@
 
       customOrigins = [...customOrigins, origin];
       await api.storage.set({ customOrigins });
-      await api.runtime.sendMessage({ type: 'SYNC_CUSTOM_ORIGINS' });
+      const registration = await api.runtime.sendMessage({ type: 'SYNC_CUSTOM_ORIGINS' });
+      if (!registration?.ok) throw new Error(registration?.error || 'Could not enable this domain.');
 
       if (injectActiveTab && activeTab?.id) {
-        await api.runtime.sendMessage({ type: 'INJECT_CURRENT_TAB', tabId: activeTab.id });
+        const injection = await api.runtime.sendMessage({ type: 'INJECT_CURRENT_TAB', tabId: activeTab.id });
+        if (!injection?.ok) throw new Error(injection?.error || 'Refresh Canvas to finish enabling the theme.');
       }
 
       elDomainInput.value = '';
@@ -238,17 +242,20 @@
     showToast('Removed custom domain.');
   }
 
-  async function refreshPatchInfo(forceRefresh = false) {
-    try {
-      const res = await api.runtime.sendMessage({ type: 'GET_CHAMPIONS', forceRefresh });
-      if (res?.ok && res.version) {
-        elPatchBadge.textContent = `Patch ${res.version}`;
-        if (forceRefresh) {
-          showToast(`Updated ${res.champions?.length || 0} champions (Patch ${res.version})`);
-        }
+  async function refreshPatchInfo() {
+    const stored = await api.storage.get(['imageLibrary']);
+    const count = globalThis.Mikuvas.imageLibrary.getImages(stored).length;
+    elPatchBadge.textContent = count + (count === 1 ? ' image' : ' images');
+    const credits = document.getElementById('collection-credits');
+    credits.replaceChildren();
+    const personal = globalThis.Mikuvas.imageLibrary.builtins.filter(image => image.personalOnly);
+    if (personal.length) {
+      const note = document.createElement('p'); note.className = 'helper-text';
+      note.textContent = 'Personal official collection · not for redistribution. Hatsune Miku is a work of Crypton Future Media, INC. © Crypton Future Media, INC. www.piapro.net'; credits.append(note);
+      for (const credit of [...new Set(personal.map(image => image.credit))]) {
+        const line = document.createElement('p'); line.className = 'helper-text'; line.textContent = credit; credits.append(line);
       }
-    } catch {
-      elPatchBadge.textContent = 'Offline';
+      const link = document.createElement('a'); link.href = 'https://piapro.jp/license/character_guideline'; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Official product artwork terms (section E)'; credits.append(link);
     }
   }
 
@@ -286,18 +293,21 @@
 
   elShuffle.addEventListener('click', async () => {
     await saveSettings({ shuffleSeed: (Number(settings.shuffleSeed) || 0) + 1 });
-    showToast('Shuffled default champions.');
+    showToast('Shuffled automatic artwork. Favourites are used first.');
   });
 
-  elRefreshRoster.addEventListener('click', () => {
-    elPatchBadge.textContent = 'Updating...';
-    refreshPatchInfo(true);
+  elRefreshRoster.addEventListener('click', () => showToast('Open Canvas, then click the picture button on a course card.'));
+  api.storage.onChanged?.addListener((changes, area) => {
+    if (area !== 'local') return;
+    if (changes.imageLibrary) refreshPatchInfo();
+    if (changes.courseMappings) courseMappings = changes.courseMappings.newValue || {};
+    if (changes.savedPresets) { savedPresets = changes.savedPresets.newValue || []; renderSavedPresets(); }
   });
 
   elResetMappings.addEventListener('click', async () => {
     courseMappings = {};
     await api.storage.set({ courseMappings: {} });
-    showToast('Reset all courses to default champions.');
+    showToast('Reset all courses to automatic artwork.');
   });
 
   async function init() {
@@ -322,5 +332,9 @@
     refreshPatchInfo(false);
   }
 
-  init();
+  window.addEventListener('unhandledrejection', event => {
+    event.preventDefault();
+    showToast(event.reason?.message || 'Could not save changes. Please try again.', true);
+  });
+  init().catch(err => showToast(err.message || "Could not load settings.", true));
 })();

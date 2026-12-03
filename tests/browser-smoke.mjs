@@ -1,0 +1,111 @@
+// Optional browser check: supply PLAYWRIGHT_MODULE if Playwright is installed outside this project.
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const out = path.join(root,'test-results'); fs.mkdirSync(out,{recursive:true});
+const profile = fs.mkdtempSync(path.join(out,'browser-profile-'));
+const extension = path.join(root,process.env.MIKUVAS_BUILD || 'dist/chrome');
+const context = await chromium.launchPersistentContext(profile, {
+  executablePath:process.env.BROWSER_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  headless:true, viewport:{width:1440,height:1000},
+  args:[`--disable-extensions-except=${extension}`,`--load-extension=${extension}`]
+});
+const errors=[];
+try {
+  const worker=context.serviceWorkers()[0] || await context.waitForEvent('serviceworker',{timeout:20000});
+  const id=new URL(worker.url()).hostname;
+  const builtinCount = await worker.evaluate(()=>Mikuvas.imageLibrary.builtins.length);
+  let html=fs.readFileSync(path.join(root,'tests/fixtures/mock-canvas-dashboard.html'),'utf8');
+  html=html.replace(/<link[^>]+href="\.\.\/[^>]+>/g,'').replace(/<script[\s\S]*?<\/script>/g,'');
+  html=html.replace(/  <div class="harness-bar">[\s\S]*?<\/div>/,'');
+  const page=await context.newPage(); page.on('pageerror',error=>errors.push(error.message));
+  await page.route('https://mikuvas-test.instructure.com/**',route=> {
+    if(route.request().url().includes('/api/v1/')) return route.fulfill({contentType:'application/json',body:'[]'});
+    return route.fulfill({contentType:'text/html',body:html});
+  });
+  await page.goto('https://mikuvas-test.instructure.com/');
+  const pickers=page.locator('[data-lol-canvas="picker-btn"]'); await pickers.first().waitFor();
+  assert.ok(await pickers.count()>=4);
+  await page.screenshot({path:path.join(out,'dashboard.png'),fullPage:true});
+  await pickers.first().click();
+  const dialog=page.getByRole('dialog'); await dialog.waitFor();
+  await page.getByRole('button',{name:'Original Miku',exact:true}).waitFor();
+  const versions=page.getByRole('combobox',{name:'Miku version'});
+  assert.equal(await versions.locator('option').count(),14);
+  const allLoaded=await page.locator('.miku-image-tile img').evaluateAll(images=>Promise.all(images.map(image=>image.decode().then(()=>image.naturalWidth>0).catch(()=>false))));
+  assert.ok(allLoaded.every(Boolean),'Every installed official image must load');
+  if (builtinCount > 1) {
+    await versions.selectOption('v6');
+    await page.getByRole('button',{name:'Miku V6',exact:true}).click();
+    await versions.selectOption('all');
+    await page.screenshot({path:path.join(out,'official-collection.png'),fullPage:true});
+    await page.getByRole('button',{name:'Save for this course',exact:true}).click();
+    await dialog.waitFor({state:'hidden'});
+    const versionMapping=await worker.evaluate(()=>chrome.storage.local.get(['courseMappings']));
+    assert.equal(Object.values(versionMapping.courseMappings)[0].imageId,'builtin-miku-v6');
+    await page.reload(); await pickers.first().click();
+    await page.getByRole('button',{name:'Miku V6',exact:true}).waitFor();
+  }
+  await versions.selectOption('snow');
+  await page.getByText('No Snow Miku artwork is installed.',{exact:false}).waitFor();
+  await versions.selectOption('all');
+  await page.getByRole('button',{name:'Original Miku',exact:true}).click();
+  const backgrounds=page.getByRole('combobox',{name:'Artwork background'});
+  assert.equal(await backgrounds.inputValue(),'aurora');
+  await backgrounds.selectOption('sakura');
+  assert.equal(await page.locator('.miku-crop-frame').getAttribute('data-miku-background'),'sakura');
+  await page.screenshot({path:path.join(out,'backdrop-preview.png'),fullPage:true});
+  await page.getByRole('slider',{name:'Zoom',exact:true}).fill('1.6');
+  await page.getByRole('button',{name:'Save for this course',exact:true}).click();
+  await dialog.waitFor({state:'hidden'});
+  let stored=await worker.evaluate(()=>chrome.storage.local.get(['courseMappings']));
+  assert.equal(Object.values(stored.courseMappings)[0].crop.zoom,1.6);
+  assert.equal(Object.values(stored.courseMappings)[0].background,'sakura');
+  await page.reload(); await pickers.first().click();
+  assert.equal(await page.getByRole('slider',{name:'Zoom',exact:true}).inputValue(),'1.6');
+  assert.equal(await backgrounds.inputValue(),'sakura');
+  assert.equal(await page.locator('.ic-DashboardCard').first().getAttribute('data-miku-background'),'sakura');
+  await page.locator('input[type="file"]').setInputFiles({name:'My Miku.jpg',mimeType:'image/jpeg',buffer:fs.readFileSync(path.join(root,'assets/artwork/miku-original.jpg'))});
+  await page.getByRole('button',{name:'My Miku',exact:true}).waitFor();
+  assert.equal(await backgrounds.inputValue(),'original');
+  await backgrounds.selectOption('aurora');
+  await page.getByRole('button',{name:'♡ Favourite',exact:true}).click();
+  await page.getByRole('button',{name:'♥ Favourited',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Save for this course',exact:true}).click();
+  await dialog.waitFor({state:'hidden'});
+  stored=await worker.evaluate(()=>chrome.storage.local.get(['courseMappings','imageLibrary','favouriteIds']));
+  assert.equal(stored.imageLibrary.length,1); assert.equal(stored.favouriteIds.length,1);
+  assert.ok(Object.values(stored.courseMappings)[0].imageId.startsWith('upload-'));
+  assert.equal(await page.evaluate(()=>localStorage.getItem('__mikuvas_art')),null);
+  await pickers.first().click();
+  await page.getByRole('button',{name:'My Miku',exact:true}).waitFor();
+  await page.screenshot({path:path.join(out,'outfit-select.png'),fullPage:true});
+  await page.setViewportSize({width:390,height:844});
+  await page.screenshot({path:path.join(out,'outfit-select-mobile.png'),fullPage:true});
+  const fits=await dialog.evaluate(el=>el.getBoundingClientRect().right<=innerWidth && el.getBoundingClientRect().left>=0);
+  assert.ok(fits,'Picker must fit narrow viewports');
+  await page.setViewportSize({width:1440,height:1000});
+  page.once('dialog',dialog=>dialog.accept());
+  await page.getByRole('button',{name:'Delete upload',exact:true}).click();
+  await page.getByRole('button',{name:'My Miku',exact:true}).waitFor({state:'hidden'});
+  stored=await worker.evaluate(()=>chrome.storage.local.get(['courseMappings','imageLibrary','favouriteIds']));
+  assert.equal(stored.imageLibrary.length,0); assert.equal(stored.favouriteIds.length,0); assert.equal(Object.keys(stored.courseMappings).length,0);
+  await page.getByRole('button',{name:'Close Outfit Select',exact:true}).click();
+  const popup=await context.newPage(); popup.on('pageerror',error=>errors.push(error.message));
+  await popup.goto(`chrome-extension://${id}/popup/popup.html`);
+  await popup.getByText('Your Canvas. Your Miku.').waitFor();
+  await popup.locator('#patch-badge').getByText(`${builtinCount} ${builtinCount === 1 ? 'image' : 'images'}`,{exact:true}).waitFor();
+  await popup.screenshot({path:path.join(out,'popup.png'),fullPage:true});
+  await popup.locator('label[for="toggle-enabled"]').click();
+  await pickers.first().waitFor({state:'hidden'});
+  await popup.locator('label[for="toggle-enabled"]').click();
+  await pickers.first().waitFor();
+  assert.deepEqual(errors,[]);
+  console.log('PASS: real extension load, course artwork, background and crop persistence, upload, favourites, deletion, popup, narrow layout and enable/disable.');
+  console.log('Screenshots: test-results/');
+} finally { await context.close(); }

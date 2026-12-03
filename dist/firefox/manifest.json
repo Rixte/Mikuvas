@@ -1,17 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "Canvas LoL",
-  "short_name": "Canvas LoL",
-  "version": "1.4.4",
-  "description": "Transform Canvas LMS into a League of Legends Champion Gallery with dark Hextech theming, Mastery grades, LoL cursor & icons.",
-  "homepage_url": "https://github.com/oilybikechain/canvasLOL",
+  "name": "Mikuvas",
+  "short_name": "Mikuvas",
+  "version": "0.1.0",
+  "description": "Personalise Canvas LMS with Hatsune Miku artwork, your own image library, favourites and a teal dark theme.",
+  "homepage_url": "https://github.com/Rixte/Mikuvas",
   "icons": {
     "16": "assets/icons/icon16.png",
     "48": "assets/icons/icon48.png",
     "128": "assets/icons/icon128.png"
   },
   "action": {
-    "default_title": "Canvas LoL",
+    "default_title": "Mikuvas",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "assets/icons/icon16.png",
@@ -25,9 +25,7 @@
     "activeTab"
   ],
   "host_permissions": [
-    "https://*.instructure.com/*",
-    "https://ddragon.leagueoflegends.com/*",
-    "https://raw.communitydragon.org/*"
+    "https://*.instructure.com/*"
   ],
   "optional_host_permissions": [
     "https://*/*"
@@ -41,7 +39,8 @@
         "styles/early-paint.css",
         "styles/hextech-tokens.css",
         "styles/gallery.css",
-        "styles/canvas-subpages.css"
+        "styles/canvas-subpages.css",
+        "styles/mikuvas.css"
       ],
       "js": [
         "content/early-theme.js"
@@ -54,11 +53,11 @@
       ],
       "js": [
         "shared/browser-api.js",
-        "shared/fallback-champions.js",
         "shared/utils.js",
+        "shared/official-types.js",
+        "shared/image-library.js",
         "content/canvas-api.js",
         "content/contrast-guard.js",
-        "content/lol-icons.js",
         "content/picker.js",
         "content/gallery.js",
         "content/content.js"
@@ -66,17 +65,28 @@
       "run_at": "document_idle"
     }
   ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/artwork/*"
+      ],
+      "matches": [
+        "https://*/*"
+      ]
+    }
+  ],
   "background": {
     "scripts": [
       "shared/browser-api.js",
-      "shared/fallback-champions.js",
       "shared/utils.js",
+      "shared/official-types.js",
+      "shared/image-library.js",
       "background/background.js"
     ]
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "canvas-lol@oilybikechain.extension",
+      "id": "mikuvas@rixte.extension",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [

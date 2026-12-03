@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Canvas LoL</title>
+  <title>Mikuvas</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
   <div class="popup-shell">
     <header class="popup-header">
       <div class="brand">
-        <img src="../assets/icons/icon48.png" alt="Canvas LoL Crest" class="brand-icon" />
+        <img src="../assets/icons/icon48.png" alt="Mikuvas icon" class="brand-icon" />
         <div class="brand-text">
-          <h1>Canvas LoL</h1>
-          <span class="subtitle">LoL Champion Gallery</span>
+          <h1>Mikuvas</h1>
+          <span class="subtitle">Your Canvas. Your Miku.</span>
         </div>
       </div>
-      <span id="patch-badge" class="patch-badge" title="Riot Data Dragon Patch">Patch ...</span>
+      <span id="patch-badge" class="patch-badge" title="Local image library">Your library</span>
     </header>
 
     <main class="popup-main">
@@ -24,7 +24,7 @@
       <section class="panel master-panel">
         <label class="switch-row master-switch-row" for="toggle-enabled">
           <div class="switch-copy">
-            <span class="switch-title">Enable Canvas LoL</span>
+            <span class="switch-title">Enable Mikuvas</span>
             <span id="status-desc" class="switch-desc">Active on Canvas tabs</span>
           </div>
           <span class="hex-switch">
@@ -34,6 +34,11 @@
         </label>
       </section>
 
+      <section class="panel">
+        <h2 class="section-heading">Make it yours</h2>
+        <p class="helper-text">Open Canvas and click the picture button on any course card to choose Miku artwork, upload a picture, adjust its crop or save favourites.</p>
+        <p class="helper-text">Shuffle uses favourites when you have them. Manually chosen course images stay pinned.</p>
+      </section>
       <!-- Card Size -->
       <section class="panel">
         <h2 class="section-heading">Card Size</h2>
@@ -61,8 +66,8 @@
 
         <label class="switch-row" for="toggle-mastery">
           <div class="switch-copy">
-            <span class="switch-title">Champion Mastery Grades</span>
-            <span class="switch-desc">Display M2–M7 Mastery crest for course grades</span>
+            <span class="switch-title">Course Grades</span>
+            <span class="switch-desc">Show your course grade on the artwork</span>
           </div>
           <span class="hex-switch">
             <input type="checkbox" id="toggle-mastery" />
@@ -70,7 +75,7 @@
           </span>
         </label>
 
-        <label class="switch-row" for="toggle-cursor">
+        <label class="switch-row" hidden for="toggle-cursor">
           <div class="switch-copy">
             <span class="switch-title">League of Legends Cursor</span>
             <span class="switch-desc">Use Hextech gold &amp; cyan pointer on Canvas</span>
@@ -81,7 +86,7 @@
           </span>
         </label>
 
-        <label class="switch-row" for="toggle-icons">
+        <label class="switch-row" hidden for="toggle-icons">
           <div class="switch-copy">
             <span class="switch-title">League of Legends Icons</span>
             <span class="switch-desc">Replace nav &amp; course shortcut icons with LoL emblems</span>
@@ -93,9 +98,9 @@
         </label>
       </section>
 
-      <!-- Saved Champion Presets -->
+      <!-- Saved Artwork Presets -->
       <section class="panel">
-        <h2 class="section-heading">Saved Champion Presets</h2>
+        <h2 class="section-heading">Saved Artwork Presets</h2>
         <div id="saved-preset-controls" class="preset-row hidden">
           <select id="preset-select" class="domain-input preset-select" aria-label="Select saved preset"></select>
           <button type="button" id="btn-apply-preset" class="btn-gold">Load</button>
@@ -106,7 +111,7 @@
             type="text"
             id="preset-name-input"
             class="domain-input"
-            placeholder="Save current champions as preset..."
+            placeholder="Save this artwork arrangement…"
             maxlength="32"
             autocomplete="off"
             aria-label="New preset name"
@@ -142,19 +147,29 @@
         <ul id="domain-list" class="domain-list"></ul>
       </section>
 
+      <section class="panel">
+        <h2 class="section-heading">Artwork credits</h2>
+        <div id="collection-credits"></div>
+        <p class="helper-text">Original Miku: Hatsune Miku © Crypton Future Media, Inc. 2007. Illustration: KEI. Displayed with a crop and optional colour backdrop.</p>
+        <p class="helper-text"><a href="https://piapro.net/intl/en_for_creators.html" target="_blank" rel="noopener noreferrer">Original illustration</a> · <a href="https://creativecommons.org/licenses/by-nc/3.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 3.0</a> · Noncommercial use.</p>
+        <p class="helper-text">Built from <a href="https://github.com/oilybikechain/canvasLOL" target="_blank" rel="noopener noreferrer">Canvas LoL by oilybikechain</a>, with its MIT copyright notice retained. Canvas LoL credits <a href="https://github.com/UseBetterCanvas/bettercanvas" target="_blank" rel="noopener noreferrer">BetterCanvas</a> for theme and compatibility inspiration.</p>
+        <p class="helper-text">Unofficial fan project. Not affiliated with Crypton, SEGA or Instructure.</p>
+      </section>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
     </main>
 
     <footer class="popup-footer">
-      <button type="button" id="btn-shuffle" class="btn-ghost" title="Shuffle auto-assigned champions">Shuffle</button>
-      <button type="button" id="btn-refresh-roster" class="btn-ghost" title="Check Riot Data Dragon for latest patch">Refresh</button>
-      <button type="button" id="btn-reset-mappings" class="btn-ghost btn-danger-hover" title="Reset all custom champion picks">Reset</button>
+      <button type="button" id="btn-shuffle" class="btn-ghost" title="Shuffle automatic artwork (favourites first)">Shuffle</button>
+      <button type="button" id="btn-refresh-roster" class="btn-ghost" title="How to add your own artwork">Image help</button>
+      <button type="button" id="btn-reset-mappings" class="btn-ghost btn-danger-hover" title="Reset course artwork choices">Reset</button>
     </footer>
   </div>
 
   <script src="../shared/browser-api.js"></script>
-  <script src="../shared/fallback-champions.js"></script>
+
   <script src="../shared/utils.js"></script>
+  <script src="../shared/official-types.js"></script>
+  <script src="../shared/image-library.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

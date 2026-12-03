@@ -1,0 +1,9 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Build Mikuvas", "type": "shell", "command": "npm run build", "group": { "kind": "build", "isDefault": true }, "problemMatcher": [] },
+    { "label": "Build personal Miku collection", "type": "shell", "command": "npm run build:personal", "problemMatcher": [] },
+    { "label": "Test Mikuvas", "type": "shell", "command": "npm test", "group": "test", "problemMatcher": [] },
+    { "label": "Package Mikuvas", "type": "shell", "command": "npm run package", "problemMatcher": [] }
+  ]
+}
