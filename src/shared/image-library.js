@@ -7,7 +7,7 @@
   const MAX_IMAGES = 30;
   const DEFAULT_CROP = Object.freeze({ x: 50, y: 20, zoom: 1 });
   function normalizeBackground(value, image) {
-    return ['aurora', 'sakura', 'original'].includes(value) ? value : (image?.id === 'builtin-miku-original' ? 'aurora' : 'original');
+    return ['aurora', 'sakura', 'original'].includes(value) ? value : (image?.builtin ? 'aurora' : 'original');
   }
   const builtin = {
     id: 'builtin-miku-original', name: 'Original Miku', typeId:'classic', width: 600, height: 600,

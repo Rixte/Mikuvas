@@ -67,7 +67,10 @@ html[data-lol-canvas-theme="active"] .lol-card-picker-btn { color: #8befdf !impo
 .miku-slider-label { display: block; font-size: 12px; color: #c9e2e7; margin: 9px 0; }
 .miku-slider-label input { display: block; width: 100%; accent-color: #71e9d7; margin: 8px 0; }
 .miku-background-label { display: block; margin-top: 14px; font-size: 12px; color: #c9e2e7; }
-#lol-canvas-picker-root .miku-background-label select { display: block; width: 100%; margin: 7px 0 0; padding: 9px; border: 1px solid #36505a; border-radius: 9px; background: #1e343c; color: #e9fffa; font: inherit; }
+.miku-background-choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; margin-top: 8px; }
+#lol-canvas-picker-root .miku-background-choice { padding: 0 0 9px; min-width: 0; overflow: hidden; font-size: 12px; }
+.miku-background-choice::before { content: ''; display: block; height: 34px; margin-bottom: 7px; background-color: #15272d; background-image: var(--miku-scene, none); }
+#lol-canvas-picker-root .miku-background-choice[aria-checked="true"] { border-color: #71e9d7; box-shadow: 0 0 0 1px #71e9d7; }
 .miku-image-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; }
 #lol-canvas-picker-root .miku-image-actions button { font-size: 12px; }
 #lol-canvas-picker-root .miku-danger { color: #ffafbf; }
