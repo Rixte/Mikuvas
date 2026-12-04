@@ -1,7 +1,5 @@
 # Mikuvas
 
-Your Canvas. Your Miku.
-
 A Hatsune Miku themed Canvas LMS extension with builds for Chromium browsers and Firefox. Desktop installation instructions cover Chrome, Edge, Firefox, Opera / Opera GX, Brave and Vivaldi. Based on [Canvas LoL by oilybikechain](https://github.com/oilybikechain/canvasLOL), with the original MIT copyright notice retained in [LICENSE](LICENSE).
 
 ## Try it locally
